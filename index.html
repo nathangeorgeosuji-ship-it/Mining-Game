@@ -103,8 +103,8 @@ const $=s=>document.querySelector(s),cv=$('#c'),ctx=cv.getContext('2d');
 const W=13,H=170;let T=56,vw,vh;
 function rs(){const d=Math.min(devicePixelRatio||1,2);vw=innerWidth;vh=innerHeight;cv.width=vw*d;cv.height=vh*d;ctx.setTransform(d,0,0,d,0,0);T=vw>=1000?64:48}
 addEventListener('resize',rs);rs();
-let S={money:0,best:0,earned:0,up:{power:0,speed:0,cargo:0,fuel:0,value:0},wk:{rough:0,driller:0,eng:0,baron:0}};
-try{const s=JSON.parse(localStorage.getItem('ddt1')||'null');if(s){S.money=s.money||0;Object.assign(S.up,s.up);Object.assign(S.wk,s.wk);S.best=s.best||0;S.earned=s.earned||s.money||0}}catch(e){}
+let S={money:0,best:0,earned:0,cheat:0,up:{power:0,speed:0,cargo:0,fuel:0,value:0},wk:{rough:0,driller:0,eng:0,baron:0}};
+try{const s=JSON.parse(localStorage.getItem('ddt1')||'null');if(s){S.money=s.money||0;Object.assign(S.up,s.up);Object.assign(S.wk,s.wk);S.best=s.best||0;S.earned=s.earned||s.money||0;S.cheat=s.cheat||0}}catch(e){}
 const save=()=>{try{localStorage.setItem('ddt1',JSON.stringify(S))}catch(e){}lbSave()};setInterval(save,4000);
 const MAXL=15;
 const UP=[{k:'power',n:'Drill Power',i:'⛏️',d:'Dig through ground faster',b:50,g:1.7},{k:'speed',n:'Engine Speed',i:'🚀',d:'Move around faster',b:60,g:1.7},{k:'cargo',n:'Cargo Hold',i:'📦',d:'+10 cargo capacity',b:80,g:1.6},{k:'fuel',n:'Fuel Tank',i:'⛽',d:'+18 seconds of fuel',b:70,g:1.6},{k:'value',n:'Refinery Deal',i:'💰',d:'+12% sell price',b:150,g:1.9}];
@@ -120,7 +120,7 @@ gen();
 const P={x:6,y:0,ang:Math.PI/2,mv:null,dig:null,rise:false},C={coal:0,oil:0};let fuel=fmax(),time=0,open=false,pt=0;
 const mk={coal:{m:1,up:1},oil:{m:1,up:1},t:12},price={coal:12,oil:40};
 const cw=()=>C.coal+C.oil*2;
-let inMenu=true;const parts=[],pops=[],held={l:0,r:0,u:0,d:0};
+let inMenu=true,admOpen=false;const ADM={fuel:0,fast:0};const parts=[],pops=[],held={l:0,r:0,u:0,d:0};
 // Audio: generated in the browser with WebAudio (no files, nothing to expire).
 let ac,mg,sg,musicTimer,nextT=0,step=0,musicEnabled=true,musicPlaying=false;
 try{musicEnabled=localStorage.getItem('ddt_music')!=='off'}catch(e){}
@@ -163,8 +163,8 @@ function upd(dt){
  S.money+=inc()*dt;S.earned+=inc()*dt;{const dm=Math.round(P.y*3);if(dm>S.best)S.best=dm}
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.vy+=(p.puff?-20:700)*dt;p.r+=p.vr*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if((p.l-=dt)<=0)parts.splice(i,1)}
  for(let i=pops.length-1;i>=0;i--){pops[i].y-=40*dt;if((pops[i].l-=dt)<=0)pops.splice(i,1)}
- if(open||inMenu)return;
- if(P.y>0&&!P.rise){fuel-=dt*(P.dig?1.6:.8);if(fuel<=0)rescue()}
+ if(open||inMenu||admOpen)return;
+ if(P.y>0&&!P.rise){if(!ADM.fuel)fuel-=dt*(P.dig?1.6:.8);if(fuel<=0)rescue()}
  if(P.rise){P.y-=16*dt;if(P.y<=0){P.y=0;P.rise=false;arrive()}return}
  if(P.mv){const m=P.mv;m.t+=dt/stepT();const t=Math.min(1,m.t);P.x=m.x0+(m.x1-m.x0)*t;P.y=m.y0+(m.y1-m.y0)*t;if(t>=1){P.x=m.x1;P.y=m.y1;P.mv=null;if(P.y==0)arrive()}return}
  let dx=0,dy=0;if(held.d)dy=1;else if(held.u)dy=-1;else if(held.l)dx=-1;else if(held.r)dx=1;
@@ -176,7 +176,7 @@ function upd(dt){
  const wg=t==3?2:t==2?1:0;
  if(wg&&cw()+wg>cap()){if(time-pt>1.5){toast('📦 Cargo full! Head home to sell');pt=time}P.dig=null;return}
  if(!P.dig||P.dig.tx!=tx||P.dig.ty!=ty)P.dig={tx,ty,p:0};
- const hard=[0,1,1.6,2.2,5][t]*(1+ty*.012);P.dig.p+=dt*power()/(hard*.3);
+ const hard=[0,1,1.6,2.2,5][t]*(1+ty*.012);P.dig.p+=ADM.fast?1:dt*power()/(hard*.3);
  if(Math.random()<dt*20)burst((tx+.5)*T,(ty+.5)*T,col(tx,ty,t),2);
  if(P.dig.p>=1){G[ty*W+tx]=0;P.dig=null;burst((tx+.5)*T,(ty+.5)*T,col(tx,ty,t),14,1);playBlockSfx();
   if(t==2){C.coal++;beep(220,.06);pop((tx+.5)*T,(ty+.5)*T,'+1 coal','#fff')}
@@ -266,7 +266,7 @@ $('#tu').onclick=()=>{tab='up';rend()};$('#tw').onclick=()=>{tab='wk';rend()};$(
 document.querySelectorAll('#bar .seg').forEach(b=>b.onclick=()=>{audio();const a=b.dataset.a;a=='home'?home():openP(a)});
 // input
 const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'};
-addEventListener('keydown',e=>{if(inMenu)return;audio();if(e.key=='Escape'||e.key=='u'){playButtonSfx();open?closeP():openP('up');return}if(e.key=='h'&&!open){playButtonSfx();home();return}const k=KM[e.key];if(k&&!open){held[k]=1;e.preventDefault()}});
+addEventListener('keydown',e=>{if(inMenu||admOpen)return;audio();if(e.key=='Escape'||e.key=='u'){playButtonSfx();open?closeP():openP('up');return}if(e.key=='h'&&!open){playButtonSfx();home();return}const k=KM[e.key];if(k&&!open){held[k]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)held[k]=0});
 document.querySelectorAll('#dp button').forEach(b=>{const k=b.getAttribute('d');
  b.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(!open)held[k]=1;b.setPointerCapture(e.pointerId)});
@@ -276,7 +276,7 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 const menuEl=$('#menu'),mv=$('#mv'),lv=$('#lv'),pin=$('#pname'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let started=false,pName='',lastName='';try{pName=lastName=localStorage.getItem('ddt_name')||''}catch(e){}
 function lbGet(){try{const a=JSON.parse(localStorage.getItem('ddt_lb')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
-function lbSave(){if(!pName)return;let a=lbGet();if(lastName&&lastName!==pName)a=a.filter(x=>x.n!==lastName);lastName=pName;
+function lbSave(){if(!pName||S.cheat)return;let a=lbGet();if(lastName&&lastName!==pName)a=a.filter(x=>x.n!==lastName);lastName=pName;
  let r=a.find(x=>x.n===pName);if(!r){r={n:pName,d:0,e:0};a.push(r)}
  r.d=Math.max(r.d,S.best);r.e=Math.max(r.e,Math.floor(S.earned));
  a.sort((x,y)=>y.d-x.d||y.e-x.e);try{localStorage.setItem('ddt_lb',JSON.stringify(a.slice(0,50)))}catch(e){}push()}
@@ -292,9 +292,35 @@ pin.addEventListener('keydown',e=>{if(e.key==='Enter')play()});
 // Shared leaderboard via /api/scores (Vercel function + Upstash Redis)
 let PID='';try{PID=localStorage.getItem('ddt_pid')||'';if(!PID){PID=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ddt_pid',PID)}}catch(e){}
 let lbRows=null,pushing=false,lastD=-1,lastE=-1,lastT=0,pp=Promise.resolve();
-function push(){const d=S.best,e=Math.floor(S.earned),now=Date.now();if(!pName||pushing||d<1||(d===lastD&&(e===lastE||now-lastT<30000)))return pp;pushing=true;
+function push(){const d=S.best,e=Math.floor(S.earned),now=Date.now();if(!pName||S.cheat||pushing||d<1||(d===lastD&&(e===lastE||now-lastT<30000)))return pp;pushing=true;
  pp=fetch('/api/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:PID,name:pName,depth:d,earned:e})}).then(r=>{if(r.ok){lastD=d;lastE=e;lastT=now}}).catch(()=>{}).finally(()=>{pushing=false});return pp}
 async function lbLoad(){try{const r=await fetch('/api/scores?id='+encodeURIComponent(PID),{cache:'no-store'});if(!r.ok)throw 0;lbRows=await r.json();if(lv.style.display!=='none')lbRender()}catch(e){}}
 setInterval(()=>{if(lv.style.display!=='none')lbLoad()},10000);
+// Admin panel (Alt+T). Client-side only: a convenience for playing around, not real security.
+const AH="8b53f43dad6e3e91d8c7c65eac0262ba662278670d53b0eb227acd3a1c93ba37";let admOK=false,rsArm=false;
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const admSt=document.createElement('style');admSt.textContent=`#adm{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto;background:rgba(20,10,60,.88);touch-action:pan-y}
+#adm .v{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(420px,100%)}#adm input{width:100%;box-sizing:border-box;font:inherit;font-size:20px;text-align:center;padding:10px;border:3px solid #1b2350;border-radius:14px;color:#1b2350;-webkit-user-select:text;user-select:text;touch-action:auto}
+#abtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}#abtn .buy{min-width:0;font-size:16px;padding:10px 6px}#adm .row2{display:flex;gap:10px;width:100%}#adm .row2 .buy{min-width:110px}
+#aerr,#anote{color:#fff;font-size:14px;text-align:center;text-shadow:0 2px 0 #1b2350;min-height:18px}`;document.head.appendChild(admSt);
+const adm=document.createElement('div');adm.id='adm';
+adm.innerHTML=`<div class="v" id="alog"><div id="mt" style="font-size:32px">&#128274; Admin</div><input id="apw" type="password" placeholder="Password" autocomplete="off"><button class="buy mb" id="aok">Unlock</button><div id="aerr"></div><button class="buy mb alt" data-close="1">Close</button></div>
+<div class="v" id="apan" style="display:none"><div id="mt" style="font-size:32px">&#128295; Admin Panel</div><div id="abtn"></div>
+<div class="row2"><input id="atd" type="number" min="1" max="509" placeholder="Depth (m)"><button class="buy" id="atp">Teleport</button></div>
+<div id="anote">Using these tools turns off leaderboard posting for this save until you reset it.</div><button class="buy mb alt" data-close="1">Close</button></div>`;document.body.appendChild(adm);
+const cheat=()=>{S.cheat=1;save()};
+const ACT=[[()=>'+$1,000',()=>{S.money+=1e3}],[()=>'+$1,000,000',()=>{S.money+=1e6}],[()=>'+$1B',()=>{S.money+=1e9}],
+ [()=>'Max upgrades',()=>{for(const k in S.up)S.up[k]=MAXL;fuel=fmax()}],[()=>'+10 of each crew',()=>{for(const k in S.wk)S.wk[k]+=10}],[()=>'Refuel',()=>{fuel=fmax()}],
+ [()=>'Infinite fuel: '+(ADM.fuel?'ON':'OFF'),()=>{ADM.fuel^=1}],[()=>'Instant dig: '+(ADM.fast?'ON':'OFF'),()=>{ADM.fast^=1}],
+ [()=>rsArm?'Tap again to confirm':'Reset save',()=>{if(!rsArm){rsArm=true;return 1}S.money=S.best=S.earned=S.cheat=0;for(const k in S.up)S.up[k]=0;for(const k in S.wk)S.wk[k]=0;save();location.reload();return 1}]];
+function admRender(){$('#abtn').innerHTML=ACT.map((a,i)=>`<button class="buy" data-i="${i}">${a[0]()}</button>`).join('')}
+function admView(p){$('#alog').style.display=p?'none':'flex';$('#apan').style.display=p?'flex':'none';if(p){rsArm=false;admRender()}else{$('#aerr').textContent='';$('#apw').value='';setTimeout(()=>$('#apw').focus(),50)}}
+function admToggle(on){admOpen=on;for(const k in held)held[k]=0;adm.style.display=on?'flex':'none';if(on)admView(admOK)}
+async function admTry(){try{if(await sha('ddt:'+$('#apw').value)===AH){admOK=true;admView(1)}else{$('#aerr').textContent='Wrong password';$('#apw').value=''}}catch(e){$('#aerr').textContent='Needs a secure (https) page'}}
+$('#aok').onclick=admTry;$('#apw').addEventListener('keydown',e=>{if(e.key==='Enter')admTry()});
+adm.addEventListener('click',e=>{if(e.target.dataset.close)admToggle(false);const i=e.target.dataset.i;if(i!=null){const r=ACT[+i][1]();if(!r)cheat();admRender()}});
+$('#atp').onclick=()=>{const y=Math.max(1,Math.min(H-1,Math.round((+$('#atd').value||1)/3)));P.x=Math.round(P.x);P.y=y;P.mv=null;P.dig=null;P.rise=false;G[y*W+P.x]=0;fuel=Math.max(fuel,fmax()*.5);cheat();admToggle(false)};
+addEventListener('keydown',e=>{if(e.altKey&&e.code==='KeyT'){e.preventDefault();admToggle(!admOpen)}else if(e.key==='Escape'&&admOpen)admToggle(false)});
+
 showMenu();
 </script></body></html>
