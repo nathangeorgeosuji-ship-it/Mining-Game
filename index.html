@@ -68,16 +68,24 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 .buy:disabled{background:#c3c8de;color:#7b82a8;box-shadow:0 4px 0 #8b92b4}
 #dp button{background:linear-gradient(#fff,#cfd9ff);color:#1b2350;border:3px solid #1b2350;box-shadow:0 5px 0 #1b2350}
 #dp button:active{transform:translateY(3px)}
-#musicToggle{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:8;width:40px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid #1b2350;border-radius:12px;background:linear-gradient(#fff,#cfd9ff);box-shadow:0 3px 0 #1b2350;color:#1b2350;font:700 20px Fredoka,system-ui,sans-serif;cursor:pointer;opacity:.9;transition:transform .08s,opacity .12s}
-#musicToggle:active{transform:translateY(2px);box-shadow:0 1px 0 #1b2350}
+#musicToggle,#menuBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:8;width:40px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid #1b2350;border-radius:12px;background:linear-gradient(#fff,#cfd9ff);box-shadow:0 3px 0 #1b2350;color:#1b2350;font:700 20px Fredoka,system-ui,sans-serif;cursor:pointer;opacity:.9;transition:transform .08s,opacity .12s}
+#musicToggle:active,#menuBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #1b2350}
 #musicToggle.muted{opacity:.55;background:linear-gradient(#e4e6f2,#cdd2e6)}
+#menuBtn{right:60px}#musicToggle{z-index:31}
+#menu{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(160deg,rgba(90,40,220,.88),rgba(255,70,170,.82));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#menu.hide{display:none}
+#menu .v{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(380px,100%)}
+#mt{font-size:44px;line-height:1.05;text-align:center;color:#fff;background:linear-gradient(#ff7ac8,#ff2f94);padding:10px 28px;border:3px solid #1b2350;border-radius:18px;box-shadow:0 6px 0 #1b2350;text-shadow:0 3px 0 #1b2350}
+.mb{width:100%;font-size:24px;padding:12px}.mb.alt{background:linear-gradient(#8fd0ff,#3b8bff)}
+#pname{width:100%;box-sizing:border-box;font:inherit;font-size:22px;text-align:center;padding:10px;border:3px solid #1b2350;border-radius:14px;box-shadow:0 4px 0 #1b2350;color:#1b2350;-webkit-user-select:text;user-select:text;touch-action:auto}
+#mstat{color:#fff;font-size:16px;text-shadow:0 2px 0 #1b2350;min-height:20px}
+#lbl{width:100%;max-height:52vh;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;padding:2px 2px 6px}
+.lr{display:flex;gap:10px;align-items:center;padding:8px 12px;font-size:19px}.lr b{width:34px;text-align:center}.lr span{flex:1}
+.lr small{font-size:13px;color:#5a6392;font-weight:500;text-align:right;line-height:1.2}.lr.me{background:linear-gradient(#ffe45c,#ffae1a)}.lr.me small{color:#1b2350}
 </style></head><body>
 <canvas id="c"></canvas>
 <button id="musicToggle" type="button" title="Turn background music off" aria-label="Turn background music off" aria-pressed="true">♫</button>
-<audio id="bgm" loop preload="auto"></audio>
-<audio id="blockSfx" preload="auto"></audio>
-<audio id="moneySfx" preload="auto"></audio>
-<audio id="buttonSfx" preload="auto"></audio>
+<button id="menuBtn" type="button" title="Menu" aria-label="Menu">&#9776;</button>
 <div id="hud"><div class="ch pill" id="money">$0<small id="inc"></small></div><div class="ch pill">⬇ <span id="depth">0</span>m</div></div>
 <div id="bars"><div class="ch bar"><i id="cb"></i><span id="ct"></span></div><div class="ch bar f"><i id="fb"></i><span id="ft"></span></div></div>
 <div id="mk"><div class="ch mc" id="mc"><img class="si" id="ic1"><span></span></div><div class="ch mc o" id="mo"><img class="si" id="ic2"><span></span></div></div>
@@ -86,14 +94,18 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <div id="bar" class="ch"><button class="seg" data-a="home"><em>🏠</em>Home</button><button class="seg on" data-a="up"><em>⚙️</em>Upgrades</button><button class="seg" data-a="wk"><em>👷</em>Crew</button></div>
 <div id="pn"><div id="ttl"></div><div id="list"></div>
 <div class="ch" style="display:flex;overflow:hidden"><button class="seg" id="tu"><em>⚙️</em>Upgrades</button><button class="seg go" id="rs"><em>▶</em>Resume</button><button class="seg" id="tw"><em>👷</em>Crew</button></div></div>
+<div id="menu"><div class="v" id="mv"><div id="mt">&#9935;&#65039; Deep Drill<br>Tycoon</div>
+<input id="pname" maxlength="12" placeholder="Your name" autocomplete="off">
+<button class="buy mb" id="mplay">&#9654; Play</button><button class="buy mb alt" id="mlb">&#127942; Leaderboard</button><div id="mstat"></div></div>
+<div class="v" id="lv" style="display:none"><div id="mt" style="font-size:32px">&#127942; Leaderboard</div><div id="lbl"></div><button class="buy mb alt" id="lback">&#9664; Back</button></div></div>
 <script>
 const $=s=>document.querySelector(s),cv=$('#c'),ctx=cv.getContext('2d');
 const W=13,H=170;let T=56,vw,vh;
 function rs(){const d=Math.min(devicePixelRatio||1,2);vw=innerWidth;vh=innerHeight;cv.width=vw*d;cv.height=vh*d;ctx.setTransform(d,0,0,d,0,0);T=vw>=1000?64:48}
 addEventListener('resize',rs);rs();
-let S={money:0,up:{power:0,speed:0,cargo:0,fuel:0,value:0},wk:{rough:0,driller:0,eng:0,baron:0}};
-try{const s=JSON.parse(localStorage.getItem('ddt1')||'null');if(s){S.money=s.money||0;Object.assign(S.up,s.up);Object.assign(S.wk,s.wk)}}catch(e){}
-const save=()=>{try{localStorage.setItem('ddt1',JSON.stringify(S))}catch(e){}};setInterval(save,4000);
+let S={money:0,best:0,earned:0,up:{power:0,speed:0,cargo:0,fuel:0,value:0},wk:{rough:0,driller:0,eng:0,baron:0}};
+try{const s=JSON.parse(localStorage.getItem('ddt1')||'null');if(s){S.money=s.money||0;Object.assign(S.up,s.up);Object.assign(S.wk,s.wk);S.best=s.best||0;S.earned=s.earned||s.money||0}}catch(e){}
+const save=()=>{try{localStorage.setItem('ddt1',JSON.stringify(S))}catch(e){}lbSave()};setInterval(save,4000);
 const MAXL=15;
 const UP=[{k:'power',n:'Drill Power',i:'⛏️',d:'Dig through ground faster',b:50,g:1.7},{k:'speed',n:'Engine Speed',i:'🚀',d:'Move around faster',b:60,g:1.7},{k:'cargo',n:'Cargo Hold',i:'📦',d:'+10 cargo capacity',b:80,g:1.6},{k:'fuel',n:'Fuel Tank',i:'⛽',d:'+18 seconds of fuel',b:70,g:1.6},{k:'value',n:'Refinery Deal',i:'💰',d:'+12% sell price',b:150,g:1.9}];
 const WK=[{k:'rough',n:'Roughneck',i:'👷',r:1.5,b:100},{k:'driller',n:'Driller',i:'🧑‍🏭',r:9,b:700},{k:'eng',n:'Engineer',i:'🧑‍🔧',r:55,b:4500},{k:'baron',n:'Oil Baron',i:'🤵',r:300,b:30000}];
@@ -108,46 +120,38 @@ gen();
 const P={x:6,y:0,ang:Math.PI/2,mv:null,dig:null,rise:false},C={coal:0,oil:0};let fuel=fmax(),time=0,open=false,pt=0;
 const mk={coal:{m:1,up:1},oil:{m:1,up:1},t:12},price={coal:12,oil:40};
 const cw=()=>C.coal+C.oil*2;
-const parts=[],pops=[],held={l:0,r:0,u:0,d:0};
-// Audio: ElevenLabs background music plus soft, separate gameplay/UI cues.
-const bgm=$('#bgm'),blockSfx=$('#blockSfx'),moneySfx=$('#moneySfx'),buttonSfx=$('#buttonSfx'),musicToggle=$('#musicToggle');
-const ELEVEN_AUDIO={
- music:'https://elevenlabsusercontent.com/database/workspace/d68e8034dcb94a208d9ef775ec813787/content_generation/tNaM3zWM8LUw6gkBa9A4/qyucAmCGGI0VQ8VWMe1y/content.mp3?Expires=1796266800&KeyName=assets-cdn-key-1&Signature=5qIw6R8RrUmlpI-iBdWX8fBYWbo=',
- block:'https://elevenlabsusercontent.com/database/workspace/d68e8034dcb94a208d9ef775ec813787/content_generation/j00AmMBC2dlWgiJIYusb/N5OA4gLUrzeBtRAWuKd4/content.mp3?Expires=1796270400&KeyName=assets-cdn-key-1&Signature=dp5ijdyC91qcDsSlu8LyqooBbcI=',
- money:'https://elevenlabsusercontent.com/database/workspace/d68e8034dcb94a208d9ef775ec813787/content_generation/YOzVLXFp6RNqGKS9kzlT/byouax9ypK0LHiyNZpkj/content.mp3?Expires=1796270400&KeyName=assets-cdn-key-1&Signature=8-KvZpBfb4sOxIq03wpmqsqo3EY=',
- button:'https://elevenlabsusercontent.com/database/workspace/d68e8034dcb94a208d9ef775ec813787/content_generation/m82GsXMAb4Cd2U4sB6cS/avBMSVDKA5jQfWVvLlEj/content.mp3?Expires=1796270400&KeyName=assets-cdn-key-1&Signature=uezBhmqSjVUqh9C9H6DweEGgJJ4='
-};
-let musicEnabled=true,musicPlaying=false,musicPlayToken=0;
+let inMenu=true;const parts=[],pops=[],held={l:0,r:0,u:0,d:0};
+// Audio: generated in the browser with WebAudio (no files, nothing to expire).
+let ac,mg,sg,musicTimer,nextT=0,step=0,musicEnabled=true,musicPlaying=false;
 try{musicEnabled=localStorage.getItem('ddt_music')!=='off'}catch(e){}
-function primeAudioSource(el,key,url){
- let cached=null;try{cached=localStorage.getItem(key)}catch(e){}
- el.src=cached||url;
- // Best-effort local caching after first load so temporary preview URLs are not needed again.
- if(!cached&&typeof fetch==='function')fetch(url).then(r=>{if(!r.ok)throw new Error('Audio cache unavailable');return r.blob()}).then(blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)})).then(data=>{try{localStorage.setItem(key,data)}catch(e){}}).catch(()=>{});
-}
-primeAudioSource(bgm,'ddt_bgm_cache_v1',ELEVEN_AUDIO.music);
-primeAudioSource(blockSfx,'ddt_block_cache_v2',ELEVEN_AUDIO.block);
-primeAudioSource(moneySfx,'ddt_money_cache_v2',ELEVEN_AUDIO.money);
-primeAudioSource(buttonSfx,'ddt_button_cache_v2',ELEVEN_AUDIO.button);
-function updateMusicToggle(){musicToggle.textContent=musicEnabled?'♫':'♪̸';musicToggle.classList.toggle('muted',!musicEnabled);musicToggle.setAttribute('aria-pressed',String(musicEnabled));musicToggle.setAttribute('aria-label',musicEnabled?'Turn background music off':'Turn background music on');musicToggle.title=musicEnabled?'Turn background music off':'Turn background music on'}
-function startMusic(){if(!musicEnabled||musicPlaying)return;bgm.volume=.14;const token=++musicPlayToken;try{const p=bgm.play();if(p&&p.then)p.then(()=>{if(token===musicPlayToken&&musicEnabled)musicPlaying=true;else bgm.pause()}).catch(()=>{musicPlaying=false})}catch(e){musicPlaying=false}}
-function toggleMusic(){musicEnabled=!musicEnabled;try{localStorage.setItem('ddt_music',musicEnabled?'on':'off')}catch(e){}if(musicEnabled)startMusic();else{musicPlayToken++;bgm.pause();musicPlaying=false}updateMusicToggle()}
+const musicToggle=$('#musicToggle');
+function ctxA(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=.1;mg.connect(ac.destination);sg=ac.createGain();sg.gain.value=.35;sg.connect(ac.destination)}catch(e){return null}}if(ac.state=='suspended')ac.resume();return ac}
+function tone(f,t,d,ty,v,dest,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dest||ac.destination);o.start(t);o.stop(t+d+.05)}
+function playBlockSfx(){if(!ctxA())return;const t=ac.currentTime;tone(150,t,.14,'triangle',.5,sg,60);tone(900,t,.04,'sine',.08,sg)}
+function playMoneySfx(){if(!ctxA())return;const t=ac.currentTime;tone(784,t,.12,'sine',.3,sg);tone(1175,t+.09,.22,'sine',.3,sg)}
+function playButtonSfx(){if(!ctxA())return;tone(660,ac.currentTime,.06,'sine',.2,sg,520)}
+const CH=[[48,52,55],[45,48,52],[41,45,48],[43,47,50]],mf=n=>440*Math.pow(2,(n-69)/12);
+function musicTick(){if(!ac||!musicEnabled)return;if(nextT<ac.currentTime-.5)nextT=ac.currentTime;
+ while(nextT<ac.currentTime+.5){const ch=CH[Math.floor(step/8)%4],i=step%8;
+  if(i%4==0)tone(mf(ch[0]-12),nextT,.55,'triangle',.5,mg);
+  tone(mf(ch[i%3]+12),nextT,.24,'sine',.28,mg);
+  if(i%2==0&&Math.random()<.6)tone(mf(ch[Math.floor(Math.random()*3)]+24),nextT,.3,'triangle',.16,mg);
+  step++;nextT+=.3}}
+function startMusic(){if(!musicEnabled||musicPlaying||!ctxA())return;nextT=ac.currentTime+.05;musicTimer=setInterval(musicTick,120);musicPlaying=true}
+function stopMusic(){clearInterval(musicTimer);musicPlaying=false}
+function updateMusicToggle(){musicToggle.textContent=musicEnabled?'\u266B':'\u266A\u0338';musicToggle.classList.toggle('muted',!musicEnabled);musicToggle.setAttribute('aria-pressed',String(musicEnabled));const t=musicEnabled?'Turn background music off':'Turn background music on';musicToggle.setAttribute('aria-label',t);musicToggle.title=t}
+function toggleMusic(){musicEnabled=!musicEnabled;try{localStorage.setItem('ddt_music',musicEnabled?'on':'off')}catch(e){}if(musicEnabled)startMusic();else stopMusic();updateMusicToggle()}
 musicToggle.addEventListener('click',e=>{e.preventDefault();toggleMusic()});updateMusicToggle();
-function playClip(el,volume){try{el.volume=volume;el.currentTime=0;const p=el.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-function playBlockSfx(){playClip(blockSfx,.20)}
-function playMoneySfx(){playClip(moneySfx,.20)}
-function playButtonSfx(){playClip(buttonSfx,.13)}
-// Every physical button press gets the same quiet click; keyboard activation is handled below too.
-document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button'))playButtonSfx()});
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button')&&e.target.id!=='musicToggle')playButtonSfx()});
 document.addEventListener('click',e=>{if(e.detail===0&&e.target.closest&&e.target.closest('button'))playButtonSfx()});
-let ac;function audio(){if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(musicEnabled)startMusic()}
+function audio(){ctxA();if(musicEnabled)startMusic()}
 function beep(f,d=.08,ty='square',v=.04){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
 function pop(x,y,txt,c='#fff'){pops.push({x,y,txt,c,l:1.2})}
 function burst(x,y,c,n=8,big){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*(big?380:260),vy:-Math.random()*(big?300:220),l:.5+Math.random()*.4,c,s:big?5+Math.random()*7:5,r:Math.random()*6,vr:(Math.random()-.5)*14});
  if(big){for(let i=0;i<5;i++)parts.push({x,y,vx:(Math.random()-.5)*90,vy:-Math.random()*60,l:.45,c:'rgba(255,255,255,.7)',s:10,puff:1,r:0,vr:0});shake=.18}}
 function sell(){let g=0;if(C.coal)g+=C.coal*price.coal*mk.coal.m*mult();if(C.oil)g+=C.oil*price.oil*mk.oil.m*mult();g=Math.round(g);
- if(g>0){S.money+=g;pop((P.x+.5)*T,T*.2,'+$'+fmt(g),'#ffe35a');toast('Sold cargo for $'+fmt(g));playMoneySfx()}
+ if(g>0){S.money+=g;S.earned+=g;pop((P.x+.5)*T,T*.2,'+$'+fmt(g),'#ffe35a');toast('Sold cargo for $'+fmt(g));playMoneySfx()}
  C.coal=C.oil=0;fuel=fmax();save()}
 function arrive(){sell()}
 function rescue(){toast('⛽ Out of fuel! Cargo lost');C.coal=C.oil=0;P.mv=null;P.dig=null;P.x=Math.round(P.x);P.rise=true;fuel=fmax()*.3}
@@ -156,10 +160,10 @@ const stepT=()=>.15/speed();
 function upd(dt){
  time+=dt;mk.t-=dt;shake=Math.max(0,shake-dt);
  if(mk.t<=0){mk.t=12;for(const k of['coal','oil']){const o=mk[k].m;mk[k].m=Math.max(.6,Math.min(1.7,o+(Math.random()-.5)*.5));mk[k].up=mk[k].m>=o}}
- S.money+=inc()*dt;
+ S.money+=inc()*dt;S.earned+=inc()*dt;{const dm=Math.round(P.y*3);if(dm>S.best)S.best=dm}
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.vy+=(p.puff?-20:700)*dt;p.r+=p.vr*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if((p.l-=dt)<=0)parts.splice(i,1)}
  for(let i=pops.length-1;i>=0;i--){pops[i].y-=40*dt;if((pops[i].l-=dt)<=0)pops.splice(i,1)}
- if(open)return;
+ if(open||inMenu)return;
  if(P.y>0&&!P.rise){fuel-=dt*(P.dig?1.6:.8);if(fuel<=0)rescue()}
  if(P.rise){P.y-=16*dt;if(P.y<=0){P.y=0;P.rise=false;arrive()}return}
  if(P.mv){const m=P.mv;m.t+=dt/stepT();const t=Math.min(1,m.t);P.x=m.x0+(m.x1-m.x0)*t;P.y=m.y0+(m.y1-m.y0)*t;if(t>=1){P.x=m.x1;P.y=m.y1;P.mv=null;if(P.y==0)arrive()}return}
@@ -177,7 +181,7 @@ function upd(dt){
  if(P.dig.p>=1){G[ty*W+tx]=0;P.dig=null;burst((tx+.5)*T,(ty+.5)*T,col(tx,ty,t),14,1);playBlockSfx();
   if(t==2){C.coal++;beep(220,.06);pop((tx+.5)*T,(ty+.5)*T,'+1 coal','#fff')}
   if(t==3){C.oil++;beep(330,.08,'sine',.07);pop((tx+.5)*T,(ty+.5)*T,'+1 oil','#ffe35a');
-   if(Math.random()<.06){const b=Math.round(60*mult()*(1+ty/30));S.money+=b;toast('💥 GUSHER! +$'+fmt(b));playMoneySfx()}}
+   if(Math.random()<.06){const b=Math.round(60*mult()*(1+ty/30));S.money+=b;S.earned+=b;toast('💥 GUSHER! +$'+fmt(b));playMoneySfx()}}
   }
 }
 const col=(x,y,t)=>t==2?'#222':t==3?'#ffd93d':t==4?'#9a9ab5':`hsl(${(28+y*1.6)%360},75%,55%)`;
@@ -262,11 +266,35 @@ $('#tu').onclick=()=>{tab='up';rend()};$('#tw').onclick=()=>{tab='wk';rend()};$(
 document.querySelectorAll('#bar .seg').forEach(b=>b.onclick=()=>{audio();const a=b.dataset.a;a=='home'?home():openP(a)});
 // input
 const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'};
-addEventListener('keydown',e=>{audio();if(e.key=='Escape'||e.key=='u'){playButtonSfx();open?closeP():openP('up');return}if(e.key=='h'&&!open){playButtonSfx();home();return}const k=KM[e.key];if(k&&!open){held[k]=1;e.preventDefault()}});
+addEventListener('keydown',e=>{if(inMenu)return;audio();if(e.key=='Escape'||e.key=='u'){playButtonSfx();open?closeP():openP('up');return}if(e.key=='h'&&!open){playButtonSfx();home();return}const k=KM[e.key];if(k&&!open){held[k]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)held[k]=0});
 document.querySelectorAll('#dp button').forEach(b=>{const k=b.getAttribute('d');
  b.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(!open)held[k]=1;b.setPointerCapture(e.pointerId)});
  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>held[k]=0)});
 document.addEventListener('contextmenu',e=>e.preventDefault());
-toast('Dig down with arrows / WASD or the pad!');
+// Main menu + local leaderboard (stored on this device)
+const menuEl=$('#menu'),mv=$('#mv'),lv=$('#lv'),pin=$('#pname'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let started=false,pName='',lastName='';try{pName=lastName=localStorage.getItem('ddt_name')||''}catch(e){}
+function lbGet(){try{const a=JSON.parse(localStorage.getItem('ddt_lb')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function lbSave(){if(!pName)return;let a=lbGet();if(lastName&&lastName!==pName)a=a.filter(x=>x.n!==lastName);lastName=pName;
+ let r=a.find(x=>x.n===pName);if(!r){r={n:pName,d:0,e:0};a.push(r)}
+ r.d=Math.max(r.d,S.best);r.e=Math.max(r.e,Math.floor(S.earned));
+ a.sort((x,y)=>y.d-x.d||y.e-x.e);try{localStorage.setItem('ddt_lb',JSON.stringify(a.slice(0,50)))}catch(e){}push()}
+function showMenu(){inMenu=true;for(const k in held)held[k]=0;pin.value=pName;$('#mplay').textContent=started?'\u25B6 Resume':'\u25B6 Play';
+ $('#mstat').textContent=S.best?`Best depth ${S.best}m \u00B7 Earned $${fmt(S.earned)}`:'';lv.style.display='none';mv.style.display='flex';menuEl.classList.remove('hide')}
+function play(){pName=(pin.value.trim()||pName||'Driller').slice(0,12);try{localStorage.setItem('ddt_name',pName)}catch(e){}lbSave();
+ menuEl.classList.add('hide');inMenu=false;audio();if(!started){started=true;toast('Dig down with arrows / WASD or the pad!')}}
+function showLB(){pName=(pin.value.trim()||pName).slice(0,12);lbSave();lbRender();pp.then(lbLoad);mv.style.display='none';lv.style.display='flex'}
+function lbRender(){lv.firstElementChild.textContent=lbRows?'\u{1F30D} Global Top 10':'\u{1F3C6} This Device';const a=(lbRows||lbGet()).slice(0,10);
+ $('#lbl').innerHTML=a.length?a.map((r,i)=>`<div class="ch lr ${(lbRows?r.me:r.n===pName)?'me':''}"><b>${['\u{1F947}','\u{1F948}','\u{1F949}'][i]||i+1}</b><span>${esc(r.n)}</span><small>\u2B07 ${r.d}m<br>$${fmt(r.e)}</small></div>`).join(''):'<div class="ch lr"><span>No scores yet \u2014 go dig!</span></div>';}
+$('#mplay').onclick=play;$('#mlb').onclick=showLB;$('#lback').onclick=showMenu;$('#menuBtn').onclick=showMenu;
+pin.addEventListener('keydown',e=>{if(e.key==='Enter')play()});
+// Shared leaderboard via /api/scores (Vercel function + Upstash Redis)
+let PID='';try{PID=localStorage.getItem('ddt_pid')||'';if(!PID){PID=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ddt_pid',PID)}}catch(e){}
+let lbRows=null,pushing=false,lastD=-1,lastE=-1,lastT=0,pp=Promise.resolve();
+function push(){const d=S.best,e=Math.floor(S.earned),now=Date.now();if(!pName||pushing||d<1||(d===lastD&&(e===lastE||now-lastT<30000)))return pp;pushing=true;
+ pp=fetch('/api/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:PID,name:pName,depth:d,earned:e})}).then(r=>{if(r.ok){lastD=d;lastE=e;lastT=now}}).catch(()=>{}).finally(()=>{pushing=false});return pp}
+async function lbLoad(){try{const r=await fetch('/api/scores?id='+encodeURIComponent(PID),{cache:'no-store'});if(!r.ok)throw 0;lbRows=await r.json();if(lv.style.display!=='none')lbRender()}catch(e){}}
+setInterval(()=>{if(lv.style.display!=='none')lbLoad()},10000);
+showMenu();
 </script></body></html>
