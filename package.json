@@ -2,5 +2,7 @@
   "name": "deep-drill-tycoon",
   "version": "1.0.0",
   "private": true,
-  "dependencies": { "@upstash/redis": "^1.34.0" }
+  "dependencies": {
+    "@upstash/redis": "^1.41.1"
+  }
 }
