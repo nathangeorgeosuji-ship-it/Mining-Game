@@ -14,3 +14,8 @@ sessions are random tokens that last 30 days. Progress syncs to the cloud every 
 The newest progress (highest lifetime earnings) wins, so an older device can never overwrite a newer one.
 Only logged-in players post to the leaderboard. If you deployed the earlier version, delete the Redis keys
 `ddt:lb` and `ddt:names` once to remove its guest entries.
+
+## Stage 2 (Magma Mantle)
+Costs $2,000,000 (Upgrades panel > Stage 2 tab), 1000 m deep, with silver, gold, rare diamonds and erupting magma vents.
+Unlocks four new crew types and a Drill Shop (Titanium, Diamond-Tip, Plasma). Progress syncs with the cloud save.
+Art: drop the Pixel Engine PNGs into `assets/` (see `assets/README.txt`). The game works without them.
