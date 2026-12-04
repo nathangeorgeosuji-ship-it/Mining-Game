@@ -2,7 +2,7 @@ const { redis, asObj, body, ipOf, rateLimit, authUser } = require('./_lib');
 
 const LB = 'ddt:lb';        // sorted set: member = lower-cased username, score = depth * 1e12 + earned
 const NAMES = 'ddt:names';  // hash: lower-cased username -> display name
-const MAX_DEPTH = 520;      // world is 170 rows * 3 m = 510 m
+const MAX_DEPTH = 1520;     // stage 1 (510 m) + stage 2 (1000 m) best depths, summed
 const MAX_EARNED = 1e12 - 1;
 
 module.exports = async (req, res) => {

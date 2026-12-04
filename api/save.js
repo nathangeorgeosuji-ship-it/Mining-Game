@@ -9,7 +9,8 @@ const group = (o) => {
 function clean(s) {
   if (!s || typeof s !== 'object') return null;
   return { money: num(s.money, 1e300), best: Math.floor(num(s.best, 520)), earned: num(s.earned, 1e300),
-           cheat: s.cheat ? 1 : 0, up: group(s.up), wk: group(s.wk), t: Date.now() };
+           cheat: s.cheat ? 1 : 0, best2: Math.floor(num(s.best2, 1020)), s2: s.s2 ? 1 : 0, stage: s.s2 && s.stage === 2 ? 2 : 1,
+           drill: Math.min(3, Math.floor(num(s.drill, 3))), up: group(s.up), wk: group(s.wk), t: Date.now() };
 }
 
 module.exports = async (req, res) => {
