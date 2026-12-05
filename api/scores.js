@@ -20,11 +20,13 @@ module.exports = async (req, res) => {
     }
     if (req.method === 'POST') {
       const id = await authUser(req);
-      if (!id) return res.status(401).json({ error: 'log in to post scores' });
+      if (!id) return res.status(401).json({ error: 'log in to post scores', deleted: !!req.deleted });
       if (!(await rateLimit('ddt:rl:ip:' + ipOf(req), 60, 60))) return res.status(429).json({ error: 'slow down' });
       const b = body(req);
       const depth = Math.floor(Number(b.depth)), earned = Math.floor(Number(b.earned));
       if (!(depth >= 1 && depth <= MAX_DEPTH) || !(earned >= 0)) return res.status(400).json({ error: 'bad score' });
+      // after a leaderboard reset, a player only re-enters by beating their previous best
+      if (depth <= (Number(await redis.hget('ddt:lbfloor', id)) || 0)) return res.status(200).json({ ok: true, skipped: true });
       if (!(await redis.set('ddt:rl:id:' + id, 1, { nx: true, ex: 3 }))) return res.status(429).json({ error: 'too fast' });
       const rec = asObj(await redis.get('ddt:user:' + id));
       const score = depth * 1e12 + Math.min(earned, MAX_EARNED);

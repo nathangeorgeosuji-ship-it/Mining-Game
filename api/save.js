@@ -17,17 +17,19 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
     const u = await authUser(req);
-    if (!u) return res.status(401).json({ error: 'not signed in' });
+    if (!u) return res.status(401).json({ error: 'not signed in', deleted: !!req.deleted });
     const key = 'ddt:save:' + u;
+    const ep = Number(await redis.get('ddt:ep:' + u)) || 0; // bumped when an admin resets this player
 
     if (req.method === 'GET') {
       const rec = asObj(await redis.get('ddt:user:' + u));
-      return res.status(200).json({ save: asObj(await redis.get(key)), name: rec ? rec.name : u });
+      return res.status(200).json({ save: asObj(await redis.get(key)), name: rec ? rec.name : u, ep });
     }
     if (req.method === 'PUT') {
       if (!(await rateLimit('ddt:rl:save:' + u, 60, 60))) return res.status(429).json({ error: 'slow down' });
       const b = body(req), s = clean(b.save);
       if (!s) return res.status(400).json({ error: 'bad save' });
+      if (b.ep !== undefined && b.ep !== null && b.ep !== '' && Number(b.ep) !== ep) return res.status(409).json({ ok: false, reset: true, ep });
       const cur = asObj(await redis.get(key));
       // Never let an older device overwrite newer progress (unless an explicit reset).
       if (!b.force && cur && s.earned < (Number(cur.earned) || 0)) return res.status(409).json({ ok: false, save: cur });

@@ -20,7 +20,11 @@ async function rateLimit(key, max, windowSec) {
 async function authUser(req) {
   const t = bearer(req);
   if (!t) return null;
-  const s = asObj(await redis.get('ddt:sess:' + sha(t)));
-  return s && s.u ? String(s.u) : null;
+  const sk = 'ddt:sess:' + sha(t);
+  const s = asObj(await redis.get(sk));
+  if (!s || !s.u) return null;
+  const u = String(s.u);
+  if (!(await redis.exists('ddt:user:' + u))) { await redis.del(sk); req.deleted = true; return null; }
+  return u;
 }
 module.exports = { redis, crypto, sha, ipOf, asObj, body, bearer, rateLimit, authUser };
