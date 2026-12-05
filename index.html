@@ -94,6 +94,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 #pn .seg,#pn .seg.on{white-space:nowrap;font-size:11px;padding:6px 2px 8px}#pn .seg em{font-size:20px;line-height:24px}
 #menu #alogin,#menu #asign{font-size:20px;padding:10px 6px}
 @media (max-height:520px){#dp{transform:scale(.8);transform-origin:left bottom;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}}
+#aslist{width:100%;max-height:42vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;touch-action:pan-y}#aslist .lr{font-size:15px;padding:6px 8px;gap:6px}#aslist .buy{font-size:12px;padding:5px 7px;min-width:0}#asmsg{color:#fff;font-size:14px;text-align:center;text-shadow:0 2px 0 #1b2350;min-height:18px}
 </style></head><body>
 <canvas id="c"></canvas>
 <button id="musicToggle" type="button" title="Turn background music off" aria-label="Turn background music off" aria-pressed="true">♫</button>
@@ -121,8 +122,9 @@ let S={money:0,best:0,earned:0,cheat:0,best2:0,s2:0,stage:1,drill:0,up:{power:0,
 try{const s=JSON.parse(localStorage.getItem('ddt1')||'null');if(s){S.money=s.money||0;Object.assign(S.up,s.up);Object.assign(S.wk,s.wk);S.best=s.best||0;S.earned=s.earned||s.money||0;S.cheat=s.cheat||0;S.best2=s.best2||0;S.s2=s.s2?1:0;S.stage=S.s2&&s.stage==2?2:1;S.drill=Math.min(3,s.drill||0)}}catch(e){}
 const save=()=>{try{localStorage.setItem('ddt1',JSON.stringify(S))}catch(e){}lbSave();cloudSoon()};setInterval(save,4000);
 const MAXL=15;
-const UP=[{k:'power',n:'Drill Power',i:'⛏️',d:'Dig through ground faster',b:50,g:1.7},{k:'speed',n:'Engine Speed',i:'🚀',d:'Move around faster',b:60,g:1.7},{k:'cargo',n:'Cargo Hold',i:'📦',d:'+10 cargo capacity',b:80,g:1.6},{k:'fuel',n:'Fuel Tank',i:'⛽',d:'+18 seconds of fuel',b:70,g:1.6},{k:'value',n:'Refinery Deal',i:'💰',d:'+12% sell price',b:150,g:1.9}];
-const WK=[{k:'rough',n:'Roughneck',i:'👷',r:1.5,b:100},{k:'driller',n:'Driller',i:'🧑‍🏭',r:9,b:700},{k:'eng',n:'Engineer',i:'🧑‍🔧',r:55,b:4500},{k:'baron',n:'Oil Baron',i:'🤵',r:300,b:30000},{k:'geo',n:'Geologist',r:900,b:150000,s:2},{k:'fore',n:'Foreman',r:5000,b:900000,s:2},{k:'diver',n:'Magma Diver',r:28000,b:5500000,s:2},{k:'tycoon',n:'Mine Tycoon',r:160000,b:35000000,s:2}];
+const UP=[{k:'power',n:'Drill Power',i:'⛏️',d:'Dig through ground faster',b:50,g:1.85},{k:'speed',n:'Engine Speed',i:'🚀',d:'Move around faster',b:60,g:1.85},{k:'cargo',n:'Cargo Hold',i:'📦',d:'+10 cargo capacity',b:80,g:1.75},{k:'fuel',n:'Fuel Tank',i:'⛽',d:'+18 seconds of fuel',b:70,g:1.75},{k:'value',n:'Refinery Deal',i:'💰',d:'+12% sell price',b:150,g:2.05}];
+const WK=[{k:'rough',n:'Roughneck',i:'👷',r:.8,b:100},{k:'driller',n:'Driller',i:'🧑‍🏭',r:5,b:700},{k:'eng',n:'Engineer',i:'🧑‍🔧',r:30,b:4500},{k:'baron',n:'Oil Baron',i:'🤵',r:150,b:30000},{k:'geo',n:'Geologist',r:250,b:150000,s:2},{k:'fore',n:'Foreman',r:1200,b:900000,s:2},{k:'diver',n:'Magma Diver',r:6000,b:5500000,s:2},{k:'tycoon',n:'Mine Tycoon',r:30000,b:35000000,s:2}];
+const cg=w=>w.s==2?1.5:1.3; // crew cost growth per hire (was 1.15, which let income snowball)
 const DRILL=[{n:'Iron Bore',p:1,c:0,d:'Your trusty starter drill'},{n:'Titanium Drill',p:1.8,c:750000,d:'1.8x dig speed'},{n:'Diamond-Tip Drill',p:3,c:4e6,d:'3x dig speed'},{n:'Plasma Drill',p:5,c:2e7,d:'5x dig speed + magma shield (half burn damage)'}];
 const power=()=>(1+S.up.power*.6)*DRILL[S.drill].p,speed=()=>1+S.up.speed*.25,cap=()=>12+S.up.cargo*10,fmax=()=>40+S.up.fuel*18,mult=()=>1+S.up.value*.12;
 const inc=()=>WK.reduce((a,w)=>a+w.r*S.wk[w.k],0)*mult();
@@ -194,7 +196,7 @@ function upd(dt){
  if(S.stage==2){P.hurt=Math.max(0,(P.hurt||0)-dt);const py=Math.round(P.y);let warn=false;
   for(let y=Math.max(1,py-3);y<=Math.min(H-1,py+3);y++)for(let x=0;x<W;x++)if(G[y*W+x]==7){const ph=ventPh(x,y);if(ph==1)warn=true;else if(ph==2&&!P.hurt&&Math.hypot(P.x-x,P.y-y)<1.6)burn()}
   if(warn&&time-pw>.5){pw=time;beep(170,.09,'sawtooth',.03)}}
- if(P.y>0&&!P.rise){if(!ADM.fuel)fuel-=dt*(P.dig?1.6:.8);if(fuel<=0)rescue()}
+ if(P.y>0&&!P.rise){if(!ADM.fuel)fuel-=dt*(P.dig?2:1);if(fuel<=0)rescue()}
  if(P.rise){P.y-=16*dt;if(P.y<=0){P.y=0;P.rise=false;arrive()}return}
  if(P.mv){const m=P.mv;m.t+=dt/stepT();const t=Math.min(1,m.t);P.x=m.x0+(m.x1-m.x0)*t;P.y=m.y0+(m.y1-m.y0)*t;if(t>=1){P.x=m.x1;P.y=m.y1;P.mv=null;if(P.y==0)arrive()}return}
  let dx=0,dy=0;if(held.d)dy=1;else if(held.u)dy=-1;else if(held.l)dx=-1;else if(held.r)dx=1;
@@ -207,7 +209,7 @@ function upd(dt){
  const wg=t==3?2:t==2?1:t==5?2:t==6?3:t==8?2:t==9?3:0;
  if(wg&&cw()+wg>cap()){if(time-pt>1.5){toast('📦 Cargo full! Head home to sell');pt=time}P.dig=null;return}
  if(!P.dig||P.dig.tx!=tx||P.dig.ty!=ty)P.dig={tx,ty,p:0};
- const hard=[0,1,1.6,2.2,5,2.6,3.4,99,3.8,6.5][t]*(1+ty*(S.stage==2?.005:.012));P.dig.p+=ADM.fast?1:dt*power()/(hard*.3);
+ const hard=[0,1,1.6,2.2,5,2.6,3.4,99,3.8,6.5][t]*1.25*(1+ty*(S.stage==2?.006:.014));P.dig.p+=ADM.fast?1:dt*power()/(hard*.3);
  if(Math.random()<dt*20)burst((tx+.5)*T,(ty+.5)*T,col(tx,ty,t),2);
  if(P.dig.p>=1){G[ty*W+tx]=0;P.dig=null;burst((tx+.5)*T,(ty+.5)*T,col(tx,ty,t),14,1);playBlockSfx();
   if(t==5){C.gold++;beep(520,.07,'sine',.06);pop((tx+.5)*T,(ty+.5)*T,'+1 gold','#ffd93d')}if(t==6){C.gem++;beep(880,.09,'sine',.07);pop((tx+.5)*T,(ty+.5)*T,'+1 gem','#8ff')}if(t==8){C.silver++;beep(640,.07,'sine',.06);pop((tx+.5)*T,(ty+.5)*T,'+1 silver','#e6eef5')}if(t==9){C.diamond++;beep(1040,.14,'sine',.08);pop((tx+.5)*T,(ty+.5)*T,'+1 DIAMOND','#8ff6ff');toast('💠 Diamond!')}if(t==2){C.coal++;beep(220,.06);pop((tx+.5)*T,(ty+.5)*T,'+1 coal','#fff')}
@@ -311,10 +313,10 @@ function rend(){const L=$('#list');$('#ttl').textContent=TT[tab];
  let h='';
  if(tab=='up')UP.forEach(u=>{const lv=S.up[u.k],mx=lv>=MAXL,c=Math.round(u.b*Math.pow(u.g,lv)),ok=S.money>=c&&!mx;
   h+=`<div class="ch row ${ok?'':'dim'}"><span class="ic">${u.i}</span><div class="tx">${u.n}<em>Lv ${lv}</em><small>${u.d}</small></div><button class="buy" data-t="up" data-k="${u.k}" ${ok?'':'disabled'}>${mx?'MAX':'$'+fmt(c)}</button></div>`});
- else if(tab=='wk'){WK.forEach((w,i)=>{if(w.s==2&&!S.s2)return;const n=S.wk[w.k],c=Math.round(w.b*Math.pow(1.15,n)),ok=S.money>=c;
+ else if(tab=='wk'){WK.forEach((w,i)=>{if(w.s==2&&!S.s2)return;const n=S.wk[w.k],c=Math.round(w.b*Math.pow(cg(w),n)),ok=S.money>=c;
   if(w.s==2&&WK[i-1].s!=2)h+='<div class="ch row" style="justify-content:center"><b>🔥 Stage 2 Crew</b></div>';
   const ic=w.s==2?icn('crew_'+w.k,WI,`hue-rotate(${[40,200,330,100][i-4]}deg)`):`<img src="${WI}" style="filter:hue-rotate(${[0,150,230,300][i]}deg)">`;
-  h+=`<div class="ch row ${ok?'':'dim'}"><span class="ic">${ic}</span><div class="tx">${w.n}<em>x${n}</em><small>Earns $${fmt(w.r)}/s each, even while you are away</small></div><button class="buy" data-t="wk" data-k="${w.k}" ${ok?'':'disabled'}>$${fmt(c)}</button></div>`});
+  h+=`<div class="ch row ${ok?'':'dim'}"><span class="ic">${ic}</span><div class="tx">${w.n}<em>x${n}</em><small>Earns $${w.r<1?w.r:fmt(w.r)}/s each, even while you are away</small></div><button class="buy" data-t="wk" data-k="${w.k}" ${ok?'':'disabled'}>$${fmt(c)}</button></div>`});
   if(!S.s2)h+='<div class="ch row dim"><span class="ic">🔒</span><div class="tx">Stage 2 crew<small>Four stronger crew types unlock when you enter Stage 2</small></div></div>'}
  else if(tab=='shop')DRILL.forEach((d,i)=>{if(!i)return;const own=S.drill>=i,lock=i>S.drill+1,ok=!own&&!lock&&S.money>=d.c;
   h+=`<div class="ch row ${ok||own?'':'dim'}"><span class="ic">${icn('drill'+i,FB['drill'+i])}</span><div class="tx">${d.n}<em>${own?(S.drill==i?'Equipped':'Owned'):'Tier '+i}</em><small>${d.d}</small></div><button class="buy" data-t="drill" data-k="${i}" ${ok?'':'disabled'}>${own?'✔':lock?'🔒':'$'+fmt(d.c)}</button></div>`});
@@ -323,7 +325,7 @@ function rend(){const L=$('#list');$('#ttl').textContent=TT[tab];
  const st=L.scrollTop;L.innerHTML=h;L.scrollTop=st}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return;audio();const k=b.dataset.k,t=b.dataset.t;
  if(t=='up'){const u=UP.find(x=>x.k==k),c=Math.round(u.b*Math.pow(u.g,S.up[k]));if(S.money>=c){S.money-=c;S.up[k]++;if(k=='fuel')fuel=fmax()}}
- else if(t=='wk'){const w=WK.find(x=>x.k==k),c=Math.round(w.b*Math.pow(1.15,S.wk[k]));if(S.money>=c){S.money-=c;S.wk[k]++}}
+ else if(t=='wk'){const w=WK.find(x=>x.k==k),c=Math.round(w.b*Math.pow(cg(w),S.wk[k]));if(S.money>=c){S.money-=c;S.wk[k]++}}
  else if(t=='drill'){const i=+k,d=DRILL[i];if(i==S.drill+1&&S.money>=d.c){S.money-=d.c;S.drill=i;toast('New drill: '+d.n+'!')}}
  else if(t=='gate'){if(S.money>=2e6&&!S.s2){S.money-=2e6;S.s2=1;toast('🔥 Stage 2 unlocked! New crew and a drill shop');if(P.y<=.01&&!P.rise)switchStage(2)}}
  else if(t=='stage')switchStage(+k);
@@ -342,11 +344,12 @@ document.querySelectorAll('#dp button').forEach(b=>{const k=b.getAttribute('d');
  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>held[k]=0)});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 // Accounts, cloud save, main menu, leaderboard
-let TOKEN='',ACCT='';try{TOKEN=localStorage.getItem('ddt_tok')||'';ACCT=localStorage.getItem('ddt_acct')||''}catch(e){}
+let TOKEN='',ACCT='',EP='';try{TOKEN=localStorage.getItem('ddt_tok')||'';ACCT=localStorage.getItem('ddt_acct')||'';EP=localStorage.getItem('ddt_ep')||''}catch(e){}
+function setEp(v){EP=String(v);try{localStorage.setItem('ddt_ep',EP)}catch(e){}}
 let CF=0,csTimer=0,csBusy=false,authBusy=false,started=false,pName=ACCT||'Guest',lastName=pName,lbRows=null,pushing=false,lastD=-1,lastE=-1,lastT=0,pp=Promise.resolve();
 const menuEl=$('#menu'),mv=$('#mv'),lv=$('#lv'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 async function api(path,method,body){const h={'Content-Type':'application/json'};if(TOKEN)h.Authorization='Bearer '+TOKEN;
- try{const r=await fetch(path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store',keepalive:method==='PUT'});let j={};try{j=await r.json()}catch(e){}return{status:r.status,ok:r.ok,j}}catch(e){return{status:0,ok:false,j:{error:'Network error'}}}}
+ try{const r=await fetch(path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store',keepalive:method==='PUT'});let j={};try{j=await r.json()}catch(e){}if(r.status===401&&TOKEN&&path!=='/api/auth')dropToken(j.deleted);return{status:r.status,ok:r.ok,j}}catch(e){return{status:0,ok:false,j:{error:'Network error'}}}}
 function lbGet(){try{const a=JSON.parse(localStorage.getItem('ddt_lb')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function lbSave(){if(!pName||S.cheat)return;let a=lbGet();if(lastName&&lastName!==pName)a=a.filter(x=>x.n!==lastName);lastName=pName;
  let r=a.find(x=>x.n===pName);if(!r){r={n:pName,d:0,e:0};a.push(r)}
@@ -358,12 +361,12 @@ async function lbLoad(){const r=await api('/api/scores','GET');if(r.ok&&Array.is
 setInterval(()=>{if(lv.style.display!=='none')lbLoad()},10000);
 // cloud save
 function applySave(o){S.money=+o.money||0;S.best=+o.best||0;S.earned=+o.earned||0;S.cheat=o.cheat?1:0;S.best2=+o.best2||0;S.s2=o.s2?1:0;S.drill=Math.min(3,+o.drill||0);{const ns=S.s2&&o.stage==2?2:1;if(ns!==S.stage){S.stage=ns;rebuild()}}for(const k in S.up)S.up[k]=+(o.up&&o.up[k])||0;for(const k in S.wk)S.wk[k]=+(o.wk&&o.wk[k])||0;fuel=Math.min(fuel,fmax());try{localStorage.setItem('ddt1',JSON.stringify(S))}catch(e){}}
-function dropToken(){TOKEN='';ACCT='';pName='Guest';try{localStorage.removeItem('ddt_tok');localStorage.removeItem('ddt_acct')}catch(e){}toast('Session expired. Log in again to sync');showMenu()}
-async function cloudPush(force){if(!TOKEN||csBusy)return;csBusy=true;const r=await api('/api/save','PUT',{save:S,force:force||CF?1:0});CF=0;
- if(r.status===409&&r.j.save){applySave(r.j.save);toast('Loaded newer progress from your account')}else if(r.status===401)dropToken();csBusy=false}
+function dropToken(del){if(!TOKEN)return;TOKEN='';ACCT='';EP='';pName='Guest';try{localStorage.removeItem('ddt_tok');localStorage.removeItem('ddt_acct');localStorage.removeItem('ddt_ep')}catch(e){}if(del){applySave({});toast('Your account was deleted by an admin')}else toast('Session expired. Log in again to sync');showMenu()}
+async function cloudPush(force){if(!TOKEN||csBusy)return;csBusy=true;const r=await api('/api/save','PUT',{save:S,force:force||CF?1:0,ep:EP===''?undefined:EP});CF=0;
+ if(r.status===409&&r.j.reset){applySave({});setEp(r.j.ep);toast('Your stats were reset by an admin');showMenu()}else if(r.status===409&&r.j.save){applySave(r.j.save);toast('Loaded newer progress from your account')}else if(r.status===401)dropToken();csBusy=false}
 function cloudSoon(){if(TOKEN&&!csTimer)csTimer=setTimeout(()=>{csTimer=0;cloudPush()},15000)}
 addEventListener('visibilitychange',()=>{if(document.hidden&&TOKEN)cloudPush()});
-async function bootSync(){const g=await api('/api/save','GET');if(g.status===401)return dropToken();if(!g.ok)return;const c=g.j.save,ce=c?+c.earned||0:-1;
+async function bootSync(){const g=await api('/api/save','GET');if(g.status===401)return;if(!g.ok)return;if(EP!==''&&String(g.j.ep)!==EP){applySave({});setEp(g.j.ep);toast('Your stats were reset by an admin');showMenu();return}if(EP==='')setEp(g.j.ep);const c=g.j.save,ce=c?+c.earned||0:-1;
  if(c&&ce>S.earned){applySave(c);showMenu()}else if(S.earned>ce)cloudPush()}
 // auth
 const amsg=t=>{$('#aerr2').textContent=t||''};
@@ -371,11 +374,11 @@ async function authGo(kind){if(authBusy)return;const u=$('#au').value.trim(),p=$
  authBusy=true;amsg(kind==='signup'?'Creating account...':'Logging in...');const r=await api('/api/auth','POST',{action:kind,username:u,password:p});
  if(!r.ok){authBusy=false;return amsg(r.j.error||'Something went wrong')}
  TOKEN=r.j.token;ACCT=r.j.name;pName=ACCT;try{localStorage.setItem('ddt_tok',TOKEN);localStorage.setItem('ddt_acct',ACCT)}catch(e){}
- $('#apass').value='';const g=await api('/api/save','GET'),c=g.ok?g.j.save:null;
+ $('#apass').value='';const g=await api('/api/save','GET'),c=g.ok?g.j.save:null;if(g.ok)setEp(g.j.ep);
  if(c&&(+c.earned||0)>=S.earned){applySave(c);toast('Progress loaded from your account')}else await cloudPush(1);
  authBusy=false;amsg('');showMenu()}
 async function logout(){await cloudPush();await api('/api/auth','POST',{action:'logout'});S.money=S.best=S.earned=S.cheat=S.best2=S.s2=S.drill=0;S.stage=1;for(const k in S.up)S.up[k]=0;for(const k in S.wk)S.wk[k]=0;
- try{localStorage.removeItem('ddt1');localStorage.removeItem('ddt_tok');localStorage.removeItem('ddt_acct')}catch(e){}TOKEN='';location.reload()}
+ try{localStorage.removeItem('ddt1');localStorage.removeItem('ddt_tok');localStorage.removeItem('ddt_acct');localStorage.removeItem('ddt_ep')}catch(e){}TOKEN='';location.reload()}
 // menu
 function showMenu(){inMenu=true;for(const k in held)held[k]=0;const li=!!TOKEN;$('#aform').style.display=li?'none':'flex';$('#awho').style.display=li?'flex':'none';$('#awhot').textContent=ACCT;
  $('#mplay').textContent=started?'\u25B6 Resume':li?'\u25B6 Play':'\u25B6 Play as guest';
@@ -391,7 +394,7 @@ if(TOKEN)bootSync();
 // Admin panel (Alt+T). Client-side only: a convenience for playing around, not real security.
 const AH="8b53f43dad6e3e91d8c7c65eac0262ba662278670d53b0eb227acd3a1c93ba37";let admOK=false,rsArm=false;
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-const admSt=document.createElement('style');admSt.textContent=`#adm{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto;background:rgba(20,10,60,.88);touch-action:pan-y}
+const admSt=document.createElement('style');admSt.textContent=`#adm{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto;background:rgb(24,12,64);touch-action:pan-y}
 #adm .v{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(420px,100%)}#adm input{width:100%;box-sizing:border-box;font:inherit;font-size:20px;text-align:center;padding:10px;border:3px solid #1b2350;border-radius:14px;color:#1b2350;-webkit-user-select:text;user-select:text;touch-action:auto}
 #abtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}#abtn .buy{min-width:0;font-size:16px;padding:10px 6px}#adm .row2{display:flex;gap:10px;width:100%}#adm .row2 .buy{min-width:110px}
 #aerr,#anote{color:#fff;font-size:14px;text-align:center;text-shadow:0 2px 0 #1b2350;min-height:18px}`;document.head.appendChild(admSt);
@@ -399,19 +402,35 @@ const adm=document.createElement('div');adm.id='adm';
 adm.innerHTML=`<div class="v" id="alog"><div class="mt" style="font-size:32px">&#128274; Admin</div><input id="apw" type="password" placeholder="Password" autocomplete="off"><button class="buy mb" id="aok">Unlock</button><div id="aerr"></div><button class="buy mb alt" data-close="1">Close</button></div>
 <div class="v" id="apan" style="display:none"><div class="mt" style="font-size:32px">&#128295; Admin Panel</div><div id="abtn"></div>
 <div class="row2"><input id="atd" type="number" min="1" max="509" placeholder="Depth (m)"><button class="buy" id="atp">Teleport</button></div>
-<div id="anote">Using these tools turns off leaderboard posting for this save until you reset it.</div><button class="buy mb alt" data-close="1">Close</button></div>`;document.body.appendChild(adm);
+<div id="anote">Using these tools turns off leaderboard posting for this save until you reset it.</div><button class="buy mb alt" id="asrvb">&#127760; Server admin</button><button class="buy mb alt" data-close="1">Close</button></div>
+<div class="v" id="asrv" style="display:none"><div class="mt" style="font-size:28px">&#127760; Server Admin</div>
+<input id="akey" type="password" placeholder="Admin key (ADMIN_KEY)" autocomplete="off"><button class="buy mb" id="akeyok">Load players</button>
+<div id="asmsg"></div><div id="aslist"></div>
+<div class="row2"><button class="buy" id="asrl" data-sa="lb" data-lbl="Reset leaderboard">Reset leaderboard</button><button class="buy" id="asrf">Refresh</button></div>
+<button class="buy mb alt" id="asback">Back</button></div>`;document.body.appendChild(adm);
 const cheat=()=>{S.cheat=1;save()};
 const ACT=[[()=>'+$1,000',()=>{S.money+=1e3}],[()=>'+$1,000,000',()=>{S.money+=1e6}],[()=>'+$1B',()=>{S.money+=1e9}],
  [()=>'Unlock Stage 2',()=>{S.s2=1}],[()=>'Switch stage',()=>{if(S.s2)switchStage(S.stage==2?1:2,1);else S.s2=1}],[()=>'Best drill',()=>{S.drill=3}],[()=>'Max upgrades',()=>{for(const k in S.up)S.up[k]=MAXL;fuel=fmax()}],[()=>'+10 of each crew',()=>{for(const k in S.wk)S.wk[k]+=10}],[()=>'Refuel',()=>{fuel=fmax()}],
  [()=>'Infinite fuel: '+(ADM.fuel?'ON':'OFF'),()=>{ADM.fuel^=1}],[()=>'Instant dig: '+(ADM.fast?'ON':'OFF'),()=>{ADM.fast^=1}],
  [()=>rsArm?'Tap again to confirm':'Reset save',()=>{if(!rsArm){rsArm=true;return 1}S.money=S.best=S.earned=S.cheat=S.best2=S.s2=S.drill=0;S.stage=1;for(const k in S.up)S.up[k]=0;for(const k in S.wk)S.wk[k]=0;save();cloudPush(1);setTimeout(()=>location.reload(),800);return 1}]];
 function admRender(){$('#abtn').innerHTML=ACT.map((a,i)=>`<button class="buy" data-i="${i}">${a[0]()}</button>`).join('')}
-function admView(p){$('#alog').style.display=p?'none':'flex';$('#apan').style.display=p?'flex':'none';if(p){rsArm=false;admRender()}else{$('#aerr').textContent='';$('#apw').value='';setTimeout(()=>$('#apw').focus(),50)}}
+function admView(p){$('#alog').style.display=p?'none':'flex';$('#apan').style.display=p==1?'flex':'none';$('#asrv').style.display=p==2?'flex':'none';if(p==1){rsArm=false;admRender()}else if(!p){$('#aerr').textContent='';$('#apw').value='';setTimeout(()=>$('#apw').focus(),50)}}
 function admToggle(on){admOpen=on;for(const k in held)held[k]=0;adm.style.display=on?'flex':'none';if(on)admView(admOK)}
 async function admTry(){try{if(await sha('ddt:'+$('#apw').value)===AH){admOK=true;admView(1)}else{$('#aerr').textContent='Wrong password';$('#apw').value=''}}catch(e){$('#aerr').textContent='Needs a secure (https) page'}}
 $('#aok').onclick=admTry;$('#apw').addEventListener('keydown',e=>{if(e.key==='Enter')admTry()});
 adm.addEventListener('click',e=>{if(e.target.dataset.close)admToggle(false);const i=e.target.dataset.i;if(i!=null){const r=ACT[+i][1]();if(!r)cheat();admRender()}});
 $('#atp').onclick=()=>{const y=Math.max(1,Math.min(H-1,Math.round((+$('#atd').value||1)/3)));P.x=Math.round(P.x);P.y=y;P.mv=null;P.dig=null;P.rise=false;G[y*W+P.x]=0;fuel=Math.max(fuel,fmax()*.5);cheat();admToggle(false)};
+let AKEY='',asArm='';
+async function srv(action,extra){try{const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':AKEY},body:JSON.stringify(Object.assign({action},extra))});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}}catch(e){return{ok:false,status:0,j:{error:'Network error'}}}}
+async function asLoad(){asArm='';$('#asmsg').textContent='Loading...';const r=await srv('list');if(!r.ok){$('#asmsg').textContent=r.j.error||'Failed ('+r.status+')';if(r.status===401)AKEY='';$('#aslist').innerHTML='';return}
+ $('#asmsg').textContent=r.j.users.length+' player'+(r.j.users.length==1?'':'s');
+ $('#aslist').innerHTML=r.j.users.map(u=>`<div class="ch lr"><span>${esc(u.n)}${u.cheat?' \u{1F6E0}':''}<br><small style="text-align:left">${u.depth}m \u00B7 $${fmt(u.earned)}${u.stage2?' \u00B7 S2':''}</small></span><button class="buy" data-sa="reset" data-u="${esc(u.u)}" data-lbl="Reset">Reset</button><button class="buy" data-sa="del" data-u="${esc(u.u)}" data-lbl="Delete">Delete</button></div>`).join('')||'<div class="ch lr"><span>No players yet</span></div>'}
+$('#asrvb').onclick=()=>{admView(2);if(AKEY)asLoad()};$('#asback').onclick=()=>admView(1);$('#asrf').onclick=()=>{if(AKEY)asLoad()};
+$('#akeyok').onclick=()=>{AKEY=$('#akey').value;$('#akey').value='';asLoad()};$('#akey').addEventListener('keydown',e=>{if(e.key==='Enter')$('#akeyok').click()});
+$('#asrv').addEventListener('click',async e=>{const b=e.target.closest('button[data-sa]');if(!b)return;const key=b.dataset.sa+':'+(b.dataset.u||'');
+ if(asArm!==key){asArm=key;for(const x of $('#asrv').querySelectorAll('button[data-sa]'))x.textContent=x.dataset.lbl;b.textContent='Sure?';return}
+ asArm='';const a={reset:'reset_stats',del:'delete_user',lb:'reset_lb'}[b.dataset.sa];const r=await srv(a,{username:b.dataset.u});
+ if(!r.ok)$('#asmsg').textContent=r.j.error||'Failed';else{await asLoad();$('#asmsg').textContent={reset_stats:'Stats reset',delete_user:'Profile deleted',reset_lb:'Leaderboard reset'}[a]}});
 addEventListener('keydown',e=>{if(e.altKey&&e.code==='KeyT'){e.preventDefault();admToggle(!admOpen)}else if(e.key==='Escape'&&admOpen)admToggle(false)});
 
 showMenu();

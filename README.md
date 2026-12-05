@@ -19,3 +19,16 @@ Only logged-in players post to the leaderboard. If you deployed the earlier vers
 Costs $2,000,000 (Upgrades panel > Stage 2 tab), 1000 m deep, with silver, gold, rare diamonds and erupting magma vents.
 Unlocks four new crew types and a Drill Shop (Titanium, Diamond-Tip, Plasma). Progress syncs with the cloud save.
 Art: drop the Pixel Engine PNGs into `assets/` (see `assets/README.txt`). The game works without them.
+
+## Admin controls (server side)
+1. In Vercel: Project > Settings > Environment Variables, add **ADMIN_KEY** (a long secret only you know), then redeploy.
+2. In the game press **Alt+T**, enter the local password, tap **Server admin**, and enter your ADMIN_KEY.
+3. You can then see every player and:
+   - **Reset**: wipes that player's stats. Their own device clears its local progress the next time it syncs.
+   - **Delete**: removes the account, save and leaderboard entry. Their device is logged out and cleared.
+   - **Reset leaderboard**: clears the board. Players only reappear after beating their previous best depth.
+Wrong keys are rate-limited (10 tries per 10 minutes per IP). The ADMIN_KEY is checked on the server, so it cannot be bypassed from the browser.
+
+## Balance (v2)
+Crew now cost 30% more per hire (Stage 2 crew 50%) instead of 15%, crew earn about half as much,
+upgrades cost more per level, fuel drains 25% faster and rock is 25% tougher.
