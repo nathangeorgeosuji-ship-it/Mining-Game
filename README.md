@@ -32,3 +32,9 @@ Wrong keys are rate-limited (10 tries per 10 minutes per IP). The ADMIN_KEY is c
 ## Balance (v2)
 Crew now cost 30% more per hire (Stage 2 crew 50%) instead of 15%, crew earn about half as much,
 upgrades cost more per level, fuel drains 25% faster and rock is 25% tougher.
+
+## Upgrades (v3)
+Original five (max Lv 15): Drill Power, Engine Speed, Cargo Hold, Fuel Tank, Refinery Deal.
+New: Eco Engine (-4% fuel use/level, max 10), Lucky Strike (+2% chance to double an ore/level, max 10),
+Rescue Beacon (keep +10% cargo when out of fuel/level, max 5), Crew Training (+4% crew income/level, max 10),
+Heat Shield (-5% magma damage/level, max 10, appears once Stage 2 is unlocked).

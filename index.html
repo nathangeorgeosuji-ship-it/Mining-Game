@@ -118,16 +118,16 @@ const $=s=>document.querySelector(s),cv=$('#c'),ctx=cv.getContext('2d');
 const W=13;let H=170,T=56,vw,vh;
 function rs(){const d=Math.min(devicePixelRatio||1,2);vw=innerWidth;vh=innerHeight;cv.width=vw*d;cv.height=vh*d;ctx.setTransform(d,0,0,d,0,0);T=vw>=1000?64:48}
 addEventListener('resize',rs);rs();
-let S={money:0,best:0,earned:0,cheat:0,best2:0,s2:0,stage:1,drill:0,up:{power:0,speed:0,cargo:0,fuel:0,value:0},wk:{rough:0,driller:0,eng:0,baron:0,geo:0,fore:0,diver:0,tycoon:0}};
+let S={money:0,best:0,earned:0,cheat:0,best2:0,s2:0,stage:1,drill:0,up:{power:0,speed:0,cargo:0,fuel:0,value:0,eco:0,lucky:0,beacon:0,train:0,shield:0},wk:{rough:0,driller:0,eng:0,baron:0,geo:0,fore:0,diver:0,tycoon:0}};
 try{const s=JSON.parse(localStorage.getItem('ddt1')||'null');if(s){S.money=s.money||0;Object.assign(S.up,s.up);Object.assign(S.wk,s.wk);S.best=s.best||0;S.earned=s.earned||s.money||0;S.cheat=s.cheat||0;S.best2=s.best2||0;S.s2=s.s2?1:0;S.stage=S.s2&&s.stage==2?2:1;S.drill=Math.min(3,s.drill||0)}}catch(e){}
 const save=()=>{try{localStorage.setItem('ddt1',JSON.stringify(S))}catch(e){}lbSave();cloudSoon()};setInterval(save,4000);
 const MAXL=15;
-const UP=[{k:'power',n:'Drill Power',i:'⛏️',d:'Dig through ground faster',b:50,g:1.85},{k:'speed',n:'Engine Speed',i:'🚀',d:'Move around faster',b:60,g:1.85},{k:'cargo',n:'Cargo Hold',i:'📦',d:'+10 cargo capacity',b:80,g:1.75},{k:'fuel',n:'Fuel Tank',i:'⛽',d:'+18 seconds of fuel',b:70,g:1.75},{k:'value',n:'Refinery Deal',i:'💰',d:'+12% sell price',b:150,g:2.05}];
+const UP=[{k:'power',n:'Drill Power',i:'⛏️',d:'Dig through ground faster',b:50,g:1.85},{k:'speed',n:'Engine Speed',i:'🚀',d:'Move around faster',b:60,g:1.85},{k:'cargo',n:'Cargo Hold',i:'📦',d:'+10 cargo capacity',b:80,g:1.75},{k:'fuel',n:'Fuel Tank',i:'⛽',d:'+18 seconds of fuel',b:70,g:1.75},{k:'value',n:'Refinery Deal',i:'💰',d:'+12% sell price',b:150,g:2.05},{k:'eco',n:'Eco Engine',i:'🌿',d:'-4% fuel use per level',b:400,g:1.9,m:10},{k:'lucky',n:'Lucky Strike',i:'🍀',d:'+2% chance to double an ore',b:2500,g:2.1,m:10},{k:'beacon',n:'Rescue Beacon',i:'🛟',d:'Keep +10% of your cargo if you run out of fuel',b:1200,g:2.2,m:5},{k:'train',n:'Crew Training',i:'🎓',d:'+4% crew income per level',b:8000,g:2.3,m:10},{k:'shield',n:'Heat Shield',i:'🛡️',d:'-5% magma burn damage (Stage 2)',b:250000,g:1.8,m:10,s:2}];
 const WK=[{k:'rough',n:'Roughneck',i:'👷',r:.8,b:100},{k:'driller',n:'Driller',i:'🧑‍🏭',r:5,b:700},{k:'eng',n:'Engineer',i:'🧑‍🔧',r:30,b:4500},{k:'baron',n:'Oil Baron',i:'🤵',r:150,b:30000},{k:'geo',n:'Geologist',r:250,b:150000,s:2},{k:'fore',n:'Foreman',r:1200,b:900000,s:2},{k:'diver',n:'Magma Diver',r:6000,b:5500000,s:2},{k:'tycoon',n:'Mine Tycoon',r:30000,b:35000000,s:2}];
 const cg=w=>w.s==2?1.5:1.3; // crew cost growth per hire (was 1.15, which let income snowball)
 const DRILL=[{n:'Iron Bore',p:1,c:0,d:'Your trusty starter drill'},{n:'Titanium Drill',p:1.8,c:750000,d:'1.8x dig speed'},{n:'Diamond-Tip Drill',p:3,c:4e6,d:'3x dig speed'},{n:'Plasma Drill',p:5,c:2e7,d:'5x dig speed + magma shield (half burn damage)'}];
 const power=()=>(1+S.up.power*.6)*DRILL[S.drill].p,speed=()=>1+S.up.speed*.25,cap=()=>12+S.up.cargo*10,fmax=()=>40+S.up.fuel*18,mult=()=>1+S.up.value*.12;
-const inc=()=>WK.reduce((a,w)=>a+w.r*S.wk[w.k],0)*mult();
+const inc=()=>WK.reduce((a,w)=>a+w.r*S.wk[w.k],0)*mult()*(1+S.up.train*.04);
 const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':Math.floor(n)+'';
 // world
 let G=new Uint8Array(W*H);
@@ -178,12 +178,12 @@ function sell(){let g=0;if(C.coal)g+=C.coal*price.coal*mk.coal.m*mult();if(C.oil
  if(g>0){S.money+=g;S.earned+=g;pop((P.x+.5)*T,T*.2,'+$'+fmt(g),'#ffe35a');toast('Sold cargo for $'+fmt(g));playMoneySfx()}
  C.coal=C.oil=C.gold=C.gem=C.silver=C.diamond=0;fuel=fmax();save()}
 const ventPh=(x,y)=>{const c=(time+((x*7+y*13)%9)*.45)%4;return c<2.7?0:c<3.4?1:c<3.8?2:0};
-function burn(){P.hurt=1.4;const f=fmax()*.25*(S.drill>=3?.5:1);if(!ADM.fuel)fuel-=f;shake=.3;burst((P.x+.5)*T,(P.y+.5)*T,'#ff7a1a',14,1);toast('🔥 Magma burn! -'+Math.round(f/fmax()*100)+'% fuel');beep(120,.2,'sawtooth',.06)}
+function burn(){P.hurt=1.4;const f=fmax()*.25*(S.drill>=3?.5:1)*(1-S.up.shield*.05);if(!ADM.fuel)fuel-=f;shake=.3;burst((P.x+.5)*T,(P.y+.5)*T,'#ff7a1a',14,1);toast('🔥 Magma burn! -'+Math.round(f/fmax()*100)+'% fuel');beep(120,.2,'sawtooth',.06)}
 function rebuild(){gen();STGc=S.stage==2?STG2:STG;curStg=0;P.x=6;P.y=0;P.mv=null;P.dig=null;P.rise=false;P.hurt=0;C.coal=C.oil=C.gold=C.gem=C.silver=C.diamond=0;fuel=fmax()}
 function switchStage(n,force){if(!force&&(P.y>.01||P.rise)){toast('Return to the surface first (press H)');return}
  S.stage=n;rebuild();toast(n==2?'🔥 Welcome to Stage 2: Magma Mantle':'Back to Stage 1');save();closeP()}
 function arrive(){sell()}
-function rescue(){toast('⛽ Out of fuel! Cargo lost');C.coal=C.oil=C.gold=C.gem=C.silver=C.diamond=0;P.mv=null;P.dig=null;P.x=Math.round(P.x);P.rise=true;fuel=fmax()*.3}
+function rescue(){const kp=S.up.beacon*.1;toast(kp?'⛽ Out of fuel! Beacon saved '+Math.round(kp*100)+'% of your cargo':'⛽ Out of fuel! Cargo lost');for(const k in C)C[k]=Math.floor(C[k]*kp);P.mv=null;P.dig=null;P.x=Math.round(P.x);P.rise=true;fuel=fmax()*.3}
 function home(){if(P.y<=0||P.rise)return;P.mv=null;P.dig=null;P.x=Math.round(P.x);P.y=Math.round(P.y);P.rise=true;audio()}
 const stepT=()=>.15/speed();
 function upd(dt){
@@ -196,7 +196,7 @@ function upd(dt){
  if(S.stage==2){P.hurt=Math.max(0,(P.hurt||0)-dt);const py=Math.round(P.y);let warn=false;
   for(let y=Math.max(1,py-3);y<=Math.min(H-1,py+3);y++)for(let x=0;x<W;x++)if(G[y*W+x]==7){const ph=ventPh(x,y);if(ph==1)warn=true;else if(ph==2&&!P.hurt&&Math.hypot(P.x-x,P.y-y)<1.6)burn()}
   if(warn&&time-pw>.5){pw=time;beep(170,.09,'sawtooth',.03)}}
- if(P.y>0&&!P.rise){if(!ADM.fuel)fuel-=dt*(P.dig?2:1);if(fuel<=0)rescue()}
+ if(P.y>0&&!P.rise){if(!ADM.fuel)fuel-=dt*(P.dig?2:1)*(1-S.up.eco*.04);if(fuel<=0)rescue()}
  if(P.rise){P.y-=16*dt;if(P.y<=0){P.y=0;P.rise=false;arrive()}return}
  if(P.mv){const m=P.mv;m.t+=dt/stepT();const t=Math.min(1,m.t);P.x=m.x0+(m.x1-m.x0)*t;P.y=m.y0+(m.y1-m.y0)*t;if(t>=1){P.x=m.x1;P.y=m.y1;P.mv=null;if(P.y==0)arrive()}return}
  let dx=0,dy=0;if(held.d)dy=1;else if(held.u)dy=-1;else if(held.l)dx=-1;else if(held.r)dx=1;
@@ -215,6 +215,7 @@ function upd(dt){
   if(t==5){C.gold++;beep(520,.07,'sine',.06);pop((tx+.5)*T,(ty+.5)*T,'+1 gold','#ffd93d')}if(t==6){C.gem++;beep(880,.09,'sine',.07);pop((tx+.5)*T,(ty+.5)*T,'+1 gem','#8ff')}if(t==8){C.silver++;beep(640,.07,'sine',.06);pop((tx+.5)*T,(ty+.5)*T,'+1 silver','#e6eef5')}if(t==9){C.diamond++;beep(1040,.14,'sine',.08);pop((tx+.5)*T,(ty+.5)*T,'+1 DIAMOND','#8ff6ff');toast('💠 Diamond!')}if(t==2){C.coal++;beep(220,.06);pop((tx+.5)*T,(ty+.5)*T,'+1 coal','#fff')}
   if(t==3){C.oil++;beep(330,.08,'sine',.07);pop((tx+.5)*T,(ty+.5)*T,'+1 oil','#ffe35a');
    if(Math.random()<.06){const b=Math.round(60*mult()*(1+ty/30));S.money+=b;S.earned+=b;toast('💥 GUSHER! +$'+fmt(b));playMoneySfx()}}
+  if(wg&&Math.random()<S.up.lucky*.02){const lk=({2:'coal',3:'oil',5:'gold',6:'gem',8:'silver',9:'diamond'})[t];if(lk&&cw()+wg<=cap()){C[lk]++;pop((tx+.5)*T,(ty-.1)*T,'LUCKY x2!','#ffe45c')}}
   }
 }
 const col=(x,y,t)=>t==2?'#222':t==3?'#ffd93d':t==4?'#9a9ab5':t==5?'#ffd23d':t==6?'#6ff0ff':t==8?'#dfe7ee':t==9?'#9ff6ff':t==7?'#ff6a1a':STGc[stg(y)].c||`hsl(${(28+y*1.6)%360},75%,55%)`;
@@ -311,8 +312,8 @@ function icn(key,fb,filt){return AOK[key]?`<img src="assets/${key}.png">`:`<img 
 function rend(){const L=$('#list');$('#ttl').textContent=TT[tab];
  for(const[id,t]of[['#tu','up'],['#tw','wk'],['#tshop','shop'],['#tst','st']])$(id).classList.toggle('on',tab==t);
  let h='';
- if(tab=='up')UP.forEach(u=>{const lv=S.up[u.k],mx=lv>=MAXL,c=Math.round(u.b*Math.pow(u.g,lv)),ok=S.money>=c&&!mx;
-  h+=`<div class="ch row ${ok?'':'dim'}"><span class="ic">${u.i}</span><div class="tx">${u.n}<em>Lv ${lv}</em><small>${u.d}</small></div><button class="buy" data-t="up" data-k="${u.k}" ${ok?'':'disabled'}>${mx?'MAX':'$'+fmt(c)}</button></div>`});
+ if(tab=='up')UP.forEach(u=>{if(u.s==2&&!S.s2)return;const lv=S.up[u.k],mx=lv>=(u.m||MAXL),c=Math.round(u.b*Math.pow(u.g,lv)),ok=S.money>=c&&!mx;
+  h+=`<div class="ch row ${ok?'':'dim'}"><span class="ic">${u.i}</span><div class="tx">${u.n}<em>Lv ${lv}/${u.m||MAXL}</em><small>${u.d}</small></div><button class="buy" data-t="up" data-k="${u.k}" ${ok?'':'disabled'}>${mx?'MAX':'$'+fmt(c)}</button></div>`});
  else if(tab=='wk'){WK.forEach((w,i)=>{if(w.s==2&&!S.s2)return;const n=S.wk[w.k],c=Math.round(w.b*Math.pow(cg(w),n)),ok=S.money>=c;
   if(w.s==2&&WK[i-1].s!=2)h+='<div class="ch row" style="justify-content:center"><b>🔥 Stage 2 Crew</b></div>';
   const ic=w.s==2?icn('crew_'+w.k,WI,`hue-rotate(${[40,200,330,100][i-4]}deg)`):`<img src="${WI}" style="filter:hue-rotate(${[0,150,230,300][i]}deg)">`;
@@ -324,7 +325,7 @@ function rend(){const L=$('#list');$('#ttl').textContent=TT[tab];
  else for(const n of[1,2]){const cur=S.stage==n;h+=`<div class="ch row"><span class="ic">${n==1?'⛏️':'🔥'}</span><div class="tx">${n==1?'Stage 1: Deep Drill':'Stage 2: Magma Mantle'}<em>${n==1?'510 m':'1000 m'}</em><small>${cur?'You are digging here':'Travel here from the surface'}</small></div><button class="buy" data-t="stage" data-k="${n}" ${cur?'disabled':''}>${cur?'HERE':'GO'}</button></div>`}
  const st=L.scrollTop;L.innerHTML=h;L.scrollTop=st}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return;audio();const k=b.dataset.k,t=b.dataset.t;
- if(t=='up'){const u=UP.find(x=>x.k==k),c=Math.round(u.b*Math.pow(u.g,S.up[k]));if(S.money>=c){S.money-=c;S.up[k]++;if(k=='fuel')fuel=fmax()}}
+ if(t=='up'){const u=UP.find(x=>x.k==k),c=Math.round(u.b*Math.pow(u.g,S.up[k]));if(S.money>=c&&S.up[k]<(u.m||MAXL)){S.money-=c;S.up[k]++;if(k=='fuel')fuel=fmax()}}
  else if(t=='wk'){const w=WK.find(x=>x.k==k),c=Math.round(w.b*Math.pow(cg(w),S.wk[k]));if(S.money>=c){S.money-=c;S.wk[k]++}}
  else if(t=='drill'){const i=+k,d=DRILL[i];if(i==S.drill+1&&S.money>=d.c){S.money-=d.c;S.drill=i;toast('New drill: '+d.n+'!')}}
  else if(t=='gate'){if(S.money>=2e6&&!S.s2){S.money-=2e6;S.s2=1;toast('🔥 Stage 2 unlocked! New crew and a drill shop');if(P.y<=.01&&!P.rise)switchStage(2)}}
@@ -410,7 +411,7 @@ adm.innerHTML=`<div class="v" id="alog"><div class="mt" style="font-size:32px">&
 <button class="buy mb alt" id="asback">Back</button></div>`;document.body.appendChild(adm);
 const cheat=()=>{S.cheat=1;save()};
 const ACT=[[()=>'+$1,000',()=>{S.money+=1e3}],[()=>'+$1,000,000',()=>{S.money+=1e6}],[()=>'+$1B',()=>{S.money+=1e9}],
- [()=>'Unlock Stage 2',()=>{S.s2=1}],[()=>'Switch stage',()=>{if(S.s2)switchStage(S.stage==2?1:2,1);else S.s2=1}],[()=>'Best drill',()=>{S.drill=3}],[()=>'Max upgrades',()=>{for(const k in S.up)S.up[k]=MAXL;fuel=fmax()}],[()=>'+10 of each crew',()=>{for(const k in S.wk)S.wk[k]+=10}],[()=>'Refuel',()=>{fuel=fmax()}],
+ [()=>'Unlock Stage 2',()=>{S.s2=1}],[()=>'Switch stage',()=>{if(S.s2)switchStage(S.stage==2?1:2,1);else S.s2=1}],[()=>'Best drill',()=>{S.drill=3}],[()=>'Max upgrades',()=>{for(const u of UP)S.up[u.k]=u.m||MAXL;fuel=fmax()}],[()=>'+10 of each crew',()=>{for(const k in S.wk)S.wk[k]+=10}],[()=>'Refuel',()=>{fuel=fmax()}],
  [()=>'Infinite fuel: '+(ADM.fuel?'ON':'OFF'),()=>{ADM.fuel^=1}],[()=>'Instant dig: '+(ADM.fast?'ON':'OFF'),()=>{ADM.fast^=1}],
  [()=>rsArm?'Tap again to confirm':'Reset save',()=>{if(!rsArm){rsArm=true;return 1}S.money=S.best=S.earned=S.cheat=S.best2=S.s2=S.drill=0;S.stage=1;for(const k in S.up)S.up[k]=0;for(const k in S.wk)S.wk[k]=0;save();cloudPush(1);setTimeout(()=>location.reload(),800);return 1}]];
 function admRender(){$('#abtn').innerHTML=ACT.map((a,i)=>`<button class="buy" data-i="${i}">${a[0]()}</button>`).join('')}
