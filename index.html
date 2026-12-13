@@ -99,6 +99,80 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 /* v4: goal bar, live events, popups */
 .bar.g i{background:linear-gradient(#ff9ce6,#a56bff)}
 body.hasann #bars,body.hasann #mk{top:calc(env(safe-area-inset-top,0px) + 138px)}
+
+/* Chat */
+#chat{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);width:280px;z-index:15;display:flex;flex-direction:column;gap:6px;font-family:inherit}
+#chatBtn{width:100%;padding:10px 12px;font:inherit;font-size:16px;background:linear-gradient(#fff,#cfd9ff);color:#1b2350;border:3px solid #1b2350;border-radius:14px;box-shadow:0 4px 0 #1b2350;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;touch-action:none}
+#chatBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #1b2350}
+#chatBtn .badge{background:linear-gradient(#ff7ac8,#ff2f94);color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;min-width:20px;text-align:center}
+#chatWin{display:none;flex-direction:column;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(230,238,255,.95));border:3px solid #1b2350;border-radius:16px;box-shadow:0 6px 0 #1b2350,0 12px 24px rgba(20,30,90,.3);overflow:hidden}
+#chatWin.open{display:flex}
+#chatHead{background:linear-gradient(#ff7ac8,#ff2f94);color:#fff;padding:10px 12px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:3px solid #1b2350}
+#chatHead button{background:none;border:none;color:#fff;font:inherit;font-size:20px;line-height:1;padding:0;cursor:pointer}
+#chatLog{flex:1;overflow-y:auto;padding:10px 12px;max-height:220px;min-height:120px;display:flex;flex-direction:column;gap:6px}
+.chatMsg{display:flex;flex-direction:column;gap:2px;animation:chatIn .2s ease-out}
+@keyframes chatIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.chatMsg.me{align-items:flex-end}
+.chatMsg .meta{display:flex;align-items:center;gap:6px;font-size:11px;color:#5a6392}
+.chatMsg.me .meta{flex-direction:row-reverse}
+.chatMsg .name{font-weight:700;color:#1b2350;background:linear-gradient(#fff,#cfd9ff);padding:2px 8px;border-radius:10px;border:2px solid #1b2350}
+.chatMsg.me .name{background:linear-gradient(#ffe45c,#ffae1a)}
+.chatMsg .time{opacity:.7}
+.chatMsg .text{background:#fff;border:2px solid #1b2350;border-radius:12px;padding:6px 10px;max-width:85%;word-break:break-word;line-height:1.3;box-shadow:0 2px 0 #1b2350}
+.chatMsg.me .text{border-color:#b88600;background:#fffef5;box-shadow:0 2px 0 #b88600}
+.chatMsg.sys .text{background:linear-gradient(#fff6b0,#ffc93d);border-color:#d4a800;text-align:center;max-width:100%;font-size:12px;color:#8a6d00}
+#chatInputWrap{display:flex;gap:6px;padding:10px 12px;border-top:2px solid #1b2350;background:rgba(255,255,255,.8)}
+#chatInput{flex:1;font:inherit;font-size:14px;padding:8px 10px;border:2px solid #1b2350;border-radius:10px;background:#fff;color:#1b2350;outline:none}
+#chatInput:focus{border-color:#ff2f94}
+#chatSend{background:linear-gradient(#8dffa8,#1fcf62);color:#1b2350;border:3px solid #1b2350;border-radius:10px;padding:0 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #1b2350;white-space:nowrap}
+#chatSend:active{transform:translateY(2px);box-shadow:0 1px 0 #1b2350}
+#chatSend:disabled{background:#c3c8de;color:#7b82a8;box-shadow:0 3px 0 #8b92b4;cursor:default}
+
+/* Achievements */
+#achBtn{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 192px);width:56px;height:56px;border-radius:16px;background:linear-gradient(#ffe45c,#ffae1a);color:#1b2350;border:3px solid #1b2350;box-shadow:0 5px 0 #1b2350;font:700 28px Fredoka,system-ui;cursor:pointer;z-index:14;display:flex;align-items:center;justify-content:center;touch-action:none}
+#achBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #1b2350}
+#achBtn .badge{position:absolute;top:-6px;right:-6px;background:linear-gradient(#ff7ac8,#ff2f94);color:#fff;font-size:11px;padding:2px 6px;border-radius:8px;border:2px solid #1b2350;min-width:18px;text-align:center}
+#achWin{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(15,10,50,.85);backdrop-filter:blur(8px);padding:16px}
+#achWin.open{display:flex}
+#achWin .ac{width:min(98vw,1000px);max-height:92vh;background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(230,238,255,.98));border:3px solid #1b2350;border-radius:20px;box-shadow:0 8px 0 #1b2350,0 16px 32px rgba(20,30,90,.4);display:flex;flex-direction:column;overflow:hidden;animation:popIn .2s ease-out}
+@keyframes popIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+#achHead{background:linear-gradient(90deg,#ff7ac8,#ff2f94,#ffe45c);background-size:200% 100%;animation:rainbow 3s linear infinite;color:#fff;padding:14px 18px;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid #1b2350;text-shadow:0 2px 0 #1b2350}
+@keyframes rainbow{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+#achHead .stats{display:flex;gap:16px;font-size:14px;opacity:.95}
+#achTabs{display:flex;gap:4px;padding:8px 12px;background:rgba(255,255,255,.6);border-bottom:2px solid #1b2350;overflow-x:auto}
+.achTab{padding:6px 14px;font:inherit;font-size:13px;font-weight:700;color:#1b2350;background:linear-gradient(#fff,#cfd9ff);border:2px solid #1b2350;border-radius:10px;cursor:pointer;white-space:nowrap;transition:all .1s}
+.achTab:hover{transform:translateY(-1px)}.achTab.active{background:linear-gradient(#ffe45c,#ffae1a);border-color:#b88600;box-shadow:0 3px 0 #b88600}
+#achList{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.achRow{display:flex;gap:14px;padding:14px;background:#fff;border:3px solid #1b2350;border-radius:16px;box-shadow:0 4px 0 #1b2350;transition:all .15s;position:relative;overflow:hidden}
+.achRow:hover{transform:translateY(-2px);box-shadow:0 6px 0 #1b2350}
+.achRow.locked{opacity:.55;background:linear-gradient(180deg,#fff,#f0f2fa)}
+.achRow.locked::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 10px,rgba(27,35,80,.03) 10px,rgba(27,35,80,.03) 20px);pointer-events:none}
+.achIcon{width:64px;height:64px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:32px;background:linear-gradient(#fff,#e6eeff);border:3px solid #1b2350;border-radius:14px;box-shadow:inset 0 -3px 0 #1b2350}
+.achRow.locked .achIcon{filter:grayscale(1);background:linear-gradient(#f0f2fa,#d0d5ea)}
+.achInfo{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.achName{font-size:17px;font-weight:700;color:#1b2350}
+.achRow.locked .achName{color:#7b82a8}
+.achDesc{font-size:13px;color:#5a6392;line-height:1.4}
+.achMeta{display:flex;align-items:center;gap:8px;font-size:11px;color:#5a6392;margin-top:4px}
+.achRarity{background:linear-gradient(#fff,#cfd9ff);border:2px solid #1b2350;padding:2px 8px;border-radius:8px;font-weight:700}
+.achRarity.rare{border-color:#4a90ff;background:linear-gradient(#d0e4ff,#a8c8ff);color:#1b2350}
+.achRarity.epic{border-color:#b06bff;background:linear-gradient(#e8d0ff,#d0a8ff);color:#1b2350}
+.achRarity.legendary{border-color:#ffae1a;background:linear-gradient(#fff6b0,#ffc93d);color:#1b2350;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,174,26,.4)}50%{box-shadow:0 0 0 6px rgba(255,174,26,0)}}
+.achProgress{flex:1;height:8px;background:#e4e6f2;border-radius:4px;overflow:hidden;border:2px solid #1b2350}
+.achProgress>div{height:100%;background:linear-gradient(#8dffa8,#1fcf62);border-radius:2px;transition:width .3s}
+.achProgress.complete>div{background:linear-gradient(#ffe45c,#ffae1a)}
+.achDate{font-size:11px;color:#8a6d00;white-space:nowrap}
+#achClose{background:none;border:none;color:#fff;font:inherit;font-size:24px;line-height:1;padding:4px 8px;cursor:pointer}
+.achToast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:12px;padding:12px 18px;background:linear-gradient(#1b2350,#2a3a7a);border:3px solid #ffe45c;border-radius:16px;box-shadow:0 6px 0 #1b2350,0 12px 24px rgba(0,0,0,.4);animation:achToastIn .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes achToastIn{from{opacity:0;transform:translateX(-50%) translateY(40px) scale(.9)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+.achToast.hide{animation:achToastOut .3s ease-in forwards}
+@keyframes achToastOut{to{opacity:0;transform:translateX(-50%) translateY(-20px) scale(.95)}}
+.achToastIcon{width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(#fff,#e6eeff);border:3px solid #1b2350;border-radius:12px;box-shadow:0 3px 0 #1b2350;flex-shrink:0}
+.achToastContent{display:flex;flex-direction:column;gap:2px;max-width:280px}
+.achToastTitle{font-size:13px;color:#ffae1a;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.achToastName{font-size:16px;color:#fff;font-weight:700;text-shadow:0 2px 0 #1b2350}
+.achToastDesc{font-size:12px;color:#cfd9ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ann{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 66px);width:min(94vw,560px);box-sizing:border-box;z-index:35;display:none;align-items:center;gap:8px;padding:5px 10px;font-size:14px;line-height:1.15;text-align:center}
 #ann #annm{flex:1;min-width:0}#annt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 #evs{display:block;font-size:13px;color:#7440ff;margin-top:1px}
@@ -119,6 +193,14 @@ body.hasann #bars,body.hasann #mk{top:calc(env(safe-area-inset-top,0px) + 138px)
 <div id="bars"><div class="ch bar"><i id="cb"></i><span id="ct"></span></div><div class="ch bar f"><i id="fb"></i><span id="ft"></span></div><div class="ch bar g"><i id="gb"></i><span id="gt"></span></div></div>
 <div id="mk"><div class="ch mc" id="mc"><img class="si" id="ic1"><span></span></div><div class="ch mc o" id="mo"><img class="si" id="ic2"><span></span></div></div>
 <div id="dp"><button d="u">▲</button><button d="l">◀</button><button d="r">▶</button><button d="d">▼</button></div>
+<div id="chat"><button id="chatBtn" type="button" aria-label="Open chat"><span>💬 Chat</span><span class="badge" id="chatBadge" style="display:none">0</span></button>
+<div id="chatWin"><div id="chatHead">💬 Chat<button id="chatClose" type="button" aria-label="Close chat">&#10005;</button></div>
+<div id="chatLog"></div>
+<div id="chatInputWrap"><input id="chatInput" type="text" maxlength="140" placeholder="Type a message..." autocomplete="off" spellcheck="false"><button id="chatSend" type="button" disabled>Send</button></div></div></div>
+<button id="achBtn" type="button" aria-label="Achievements"><span>🏆</span><span class="badge" id="achBadge" style="display:none">0</span></button>
+<div id="achWin"><div class="ac"><div id="achHead"><span>🏆 Achievements</span><div class="stats"><span id="achProg">0 / 0</span><span id="achPts">0 XP</span></div><button id="achClose" type="button" aria-label="Close">&#10005;</button></div>
+<div id="achTabs"></div>
+<div id="achList"></div></div></div>
 <div id="toast" class="ch"></div>
 <div id="ann" class="ch"><div id="annm"><div id="annt"></div><span id="evs"></span></div><button id="annx" type="button" aria-label="Dismiss">&#10005;</button></div>
 <div id="pop"><div class="ch pc"><div id="pph"></div><div id="ppt"></div><button class="buy" id="ppok" type="button">OK</button></div></div>
@@ -163,6 +245,169 @@ const mutVal=()=>CFG.mut*(1+S.up.splice*.1); // multiplies every mutation's payo
 const mutW=i=>MUT[i].w*(1+(CFG.luck-1)*i*.08); // luck pushes rolls toward rarer mutations
 function mutPick(){let tot=0;for(let i=0;i<MUT.length;i++)tot+=mutW(i);let r=Math.random()*tot;for(let i=0;i<MUT.length;i++){if((r-=mutW(i))<0)return i}return 0}
 /*BAL-END*/
+
+// ===== ACHIEVEMENTS SYSTEM =====
+const ACH_CATS=['Progress','Depth','Wealth','Collection','Upgrades','Crew','Mutations','Stage 2','Feats','Secret'];
+const ACH=[
+// --- Progress ---
+{id:'first_steps',cat:0,i:'👶',n:'First Steps',d:'Reach 10m depth',xp:10,check:()=>S.best>=10||S.best2>=10},
+{id:'getting_deeper',cat:0,i:'⛏️',n:'Getting Deeper',d:'Reach 100m depth',xp:25,check:()=>S.best>=100||S.best2>=100},
+{id:'depth_500',cat:0,i:'🕳️',n:'Halfway There',d:'Reach 500m depth (Stage 1 max)',xp:50,check:()=>S.best>=500},
+{id:'depth_1000',cat:0,i:'🔥',n:'Into the Mantle',d:'Reach 1000m depth (Stage 2 max)',xp:100,check:()=>S.best2>=1000},
+{id:'stage2_unlock',cat:0,i:'🌋',n:'Mantle Breach',d:'Unlock Stage 2',xp:75,check:()=>S.s2===1},
+{id:'first_sale',cat:0,i:'💰',n:'First Payday',d:'Sell cargo for the first time',xp:10,check:()=>S.earned>0},
+{id:'millionaire',cat:0,i:'💵',n:'Millionaire',d:'Earn $1,000,000 total',xp:50,check:()=>S.earned>=1e6},
+{id:'billionaire',cat:0,i:'💎',n:'Billionaire',d:'Earn $1,000,000,000 total',xp:200,check:()=>S.earned>=1e9},
+{id:'trillionaire',cat:0,i:'🌟',n:'Trillionaire',d:'Earn $1,000,000,000,000 total',xp:500,check:()=>S.earned>=1e12},
+
+// --- Depth ---
+{id:'topsoil',cat:1,i:'🌱',n:'Topsoil Tourist',d:'Enter Clay Caverns (30m)',xp:15,check:()=>S.best>=30},
+{id:'clay_master',cat:1,i:'🏺',n:'Clay Master',d:'Enter Crystal Depths (60m)',xp:25,check:()=>S.best>=60},
+{id:'crystal_explorer',cat:1,i:'💎',n:'Crystal Explorer',d:'Enter Magma Core (100m)',xp:40,check:()=>S.best>=100},
+{id:'abyss_walker',cat:1,i:'🌌',n:'Abyss Walker',d:'Enter The Abyss (135m)',xp:60,check:()=>S.best>=135},
+{id:'stage1_complete',cat:1,i:'⛏️',n:'Stage 1 Complete',d:'Reach 510m (bottom of Stage 1)',xp:100,check:()=>S.best>=510},
+{id:'basalt_depths',cat:1,i:'🪨',n:'Basalt Depths',d:'Enter Ember Vaults (110m, Stage 2)',xp:30,check:()=>S.best2>=110},
+{id:'ember_vaults',cat:1,i:'🔥',n:'Ember Vaults',d:'Enter Mantle Core (220m, Stage 2)',xp:50,check:()=>S.best2>=220},
+{id:'mantle_core',cat:1,i:'🌋',n:'Mantle Core',d:'Reach bottom of Stage 2 (1000m)',xp:150,check:()=>S.best2>=1000},
+
+// --- Wealth ---
+{id:'pocket_change',cat:2,i:'💰',n:'Pocket Change',d:'Have $10,000 at once',xp:10,check:()=>S.money>=1e4},
+{id:'small_fortune',cat:2,i:'💵',n:'Small Fortune',d:'Have $100,000 at once',xp:25,check:()=>S.money>=1e5},
+{id:'big_money',cat:2,i:'💎',n:'Big Money',d:'Have $1,000,000 at once',xp:50,check:()=>S.money>=1e6},
+{id:'filthy_rich',cat:2,i:'💰',n:'Filthy Rich',d:'Have $10,000,000 at once',xp:100,check:()=>S.money>=1e7},
+{id:'oil_baron',cat:2,i:'🛢️',n:'Oil Baron',d:'Sell 1,000 oil total',xp:30,check:()=>(S.oilSold||0)>=1000},
+{id:'coal_king',cat:2,i:'⚫',n:'Coal King',d:'Sell 10,000 coal total',xp:30,check:()=>(S.coalSold||0)>=10000},
+{id:'gold_hoarder',cat:2,i:'💛',n:'Gold Hoarder',d:'Sell 500 gold total',xp:40,check:()=>(S.goldSold||0)>=500},
+{id:'gem_collector',cat:2,i:'💠',n:'Gem Collector',d:'Sell 200 gems total',xp:40,check:()=>(S.gemSold||0)>=200},
+{id:'silver_surfer',cat:2,i:'⚪',n:'Silver Surfer',d:'Sell 300 silver total',xp:35,check:()=>(S.silverSold||0)>=300},
+{id:'diamond_hands',cat:2,i:'💎',n:'Diamond Hands',d:'Sell 50 diamonds total',xp:75,check:()=>(S.diamondSold||0)>=50},
+
+// --- Collection ---
+{id:'first_coal',cat:3,i:'⚫',n:'Black Gold',d:'Mine your first coal',xp:5,check:()=>(S.coalMined||0)>=1},
+{id:'first_oil',cat:3,i:'🛢️',n:'Strike Oil',d:'Mine your first oil',xp:10,check:()=>(S.oilMined||0)>=1},
+{id:'first_gold',cat:3,i:'💛',n:'Gold Rush',d:'Mine your first gold',xp:15,check:()=>(S.goldMined||0)>=1},
+{id:'first_gem',cat:3,i:'💠',n:'Gemstone',d:'Mine your first gem',xp:15,check:()=>(S.gemMined||0)>=1},
+{id:'first_silver',cat:3,i:'⚪',n:'Silver Lining',d:'Mine your first silver (Stage 2)',xp:20,check:()=>(S.silverMined||0)>=1},
+{id:'first_diamond',cat:3,i:'💎',n:'Diamonds Are Forever',d:'Mine your first diamond',xp:50,check:()=>(S.diamondMined||0)>=1},
+{id:'coal_1k',cat:3,i:'⚫',n:'Coal Mountain',d:'Mine 1,000 coal total',xp:20,check:()=>(S.coalMined||0)>=1000},
+{id:'oil_500',cat:3,i:'🛢️',n:'Oil Tycoon',d:'Mine 500 oil total',xp:25,check:()=>(S.oilMined||0)>=500},
+{id:'gold_100',cat:3,i:'💛',n:'Gold Mine',d:'Mine 100 gold total',xp:35,check:()=>(S.goldMined||0)>=100},
+{id:'gem_50',cat:3,i:'💠',n:'Gem Hoard',d:'Mine 50 gems total',xp:35,check:()=>(S.gemMined||0)>=50},
+{id:'silver_100',cat:3,i:'⚪',n:'Silver Stack',d:'Mine 100 silver total',xp:30,check:()=>(S.silverMined||0)>=100},
+{id:'diamond_10',cat:3,i:'💎',n:'Diamond Mine',d:'Mine 10 diamonds total',xp:60,check:()=>(S.diamondMined||0)>=10},
+{id:'all_ores',cat:3,i:'🌈',n:'Complete Collection',d:'Mine at least 1 of every ore type',xp:100,check:()=>(S.coalMined||0)>=1&&(S.oilMined||0)>=1&&(S.goldMined||0)>=1&&(S.gemMined||0)>=1&&(S.silverMined||0)>=1&&(S.diamondMined||0)>=1},
+
+// --- Upgrades ---
+{id:'upgrade_novice',cat:4,i:'⚙️',n:'Upgrade Novice',d:'Buy 5 total upgrade levels',xp:15,check:()=>Object.values(S.up).reduce((a,b)=>a+b,0)>=5},
+{id:'upgrade_adept',cat:4,i:'🔧',n:'Upgrade Adept',d:'Buy 25 total upgrade levels',xp:40,check:()=>Object.values(S.up).reduce((a,b)=>a+b,0)>=25},
+{id:'upgrade_master',cat:4,i:'🛠️',n:'Upgrade Master',d:'Buy 100 total upgrade levels',xp:100,check:()=>Object.values(S.up).reduce((a,b)=>a+b,0)>=100},
+{id:'max_power',cat:4,i:'⛏️',n:'Maximum Power',d:'Max out Drill Power (Lv 15)',xp:50,check:()=>S.up.power>=15},
+{id:'max_speed',cat:4,i:'🚀',n:'Speed Demon',d:'Max out Engine Speed (Lv 15)',xp:50,check:()=>S.up.speed>=15},
+{id:'max_cargo',cat:4,i:'📦',n:'Hoarder',d:'Max out Cargo Hold (Lv 15)',xp:40,check:()=>S.up.cargo>=15},
+{id:'max_fuel',cat:4,i:'⛽',n:'Endless Fuel',d:'Max out Fuel Tank (Lv 15)',xp:40,check:()=>S.up.fuel>=15},
+{id:'max_value',cat:4,i:'💰',n:'Master Trader',d:'Max out Refinery Deal (Lv 15)',xp:60,check:()=>S.up.value>=15},
+{id:'max_eco',cat:4,i:'🌿',n:'Eco Warrior',d:'Max out Eco Engine (Lv 10)',xp:50,check:()=>S.up.eco>=10},
+{id:'max_lucky',cat:4,i:'🍀',n:'Lucky Charm',d:'Max out Lucky Strike (Lv 10)',xp:60,check:()=>S.up.lucky>=10},
+{id:'max_beacon',cat:4,i:'🛟',n:'Safety First',d:'Max out Rescue Beacon (Lv 5)',xp:30,check:()=>S.up.beacon>=5},
+{id:'max_train',cat:4,i:'🎓',n:'Trainer',d:'Max out Crew Training (Lv 10)',xp:50,check:()=>S.up.train>=10},
+{id:'max_catalyst',cat:4,i:'🧪',n:'Alchemist',d:'Max out Mutation Catalyst (Lv 10)',xp:70,check:()=>S.up.catalyst>=10},
+{id:'max_splice',cat:4,i:'🧬',n:'Gene Master',d:'Max out Gene Splicer (Lv 10)',xp:70,check:()=>S.up.splice>=10},
+{id:'max_shield',cat:4,i:'🛡️',n:'Firewalker',d:'Max out Heat Shield (Lv 10)',xp:80,check:()=>S.up.shield>=10},
+{id:'all_max',cat:4,i:'🏆',n:'Perfectionist',d:'Max out ALL upgrades',xp:300,check:()=>UP.every(u=>S.up[u.k]>=(u.m||MAXL))},
+{id:'drill_titanium',cat:4,i:'⛏️',n:'Titanium Upgrade',d:'Buy Titanium Drill',xp:30,check:()=>S.drill>=1},
+{id:'drill_diamond',cat:4,i:'💎',n:'Diamond Tip',d:'Buy Diamond-Tip Drill',xp:60,check:()=>S.drill>=2},
+{id:'drill_plasma',cat:4,i:'⚡',n:'Plasma Power',d:'Buy Plasma Drill',xp:100,check:()=>S.drill>=3},
+
+// --- Crew ---
+{id:'first_hire',cat:5,i:'👷',n:'First Hire',d:'Hire your first crew member',xp:10,check:()=>Object.values(S.wk).reduce((a,b)=>a+b,0)>=1},
+{id:'small_team',cat:5,i:'👥',n:'Small Team',d:'Have 10 total crew',xp:20,check:()=>Object.values(S.wk).reduce((a,b)=>a+b,0)>=10},
+{id:'big_crew',cat:5,i:'🏭',n:'Big Crew',d:'Have 50 total crew',xp:50,check:()=>Object.values(S.wk).reduce((a,b)=>a+b,0)>=50},
+{id:'army',cat:5,i:'⚔️',n:'Army of Miners',d:'Have 200 total crew',xp:100,check:()=>Object.values(S.wk).reduce((a,b)=>a+b,0)>=200},
+{id:'rough_10',cat:5,i:'👷',n:'Roughneck Squad',d:'Hire 10 Roughnecks',xp:15,check:()=>S.wk.rough>=10},
+{id:'driller_10',cat:5,i:'🧑‍🏭',n:'Driller Corps',d:'Hire 10 Drillers',xp:25,check:()=>S.wk.driller>=10},
+{id:'eng_10',cat:5,i:'🧑‍🔧',n:'Engineering Team',d:'Hire 10 Engineers',xp:40,check:()=>S.wk.eng>=10},
+{id:'baron_5',cat:5,i:'🤵',n:'Oil Barons',d:'Hire 5 Oil Barons',xp:60,check:()=>S.wk.baron>=5},
+{id:'geo_1',cat:5,i:'👨‍🔬',n:'Geologist',d:'Hire 1 Geologist (Stage 2)',xp:50,check:()=>S.wk.geo>=1},
+{id:'geo_5',cat:5,i:'👨‍🔬',n:'Survey Team',d:'Hire 5 Geologists',xp:100,check:()=>S.wk.geo>=5},
+{id:'fore_1',cat:5,i:'👷',n:'Foreman',d:'Hire 1 Foreman',xp:75,check:()=>S.wk.fore>=1},
+{id:'diver_1',cat:5,i:'🤿',n:'Magma Diver',d:'Hire 1 Magma Diver',xp:100,check:()=>S.wk.diver>=1},
+{id:'tycoon_1',cat:5,i:'🤵',n:'Mine Tycoon',d:'Hire 1 Mine Tycoon',xp:200,check:()=>S.wk.tycoon>=1},
+{id:'all_crew_types',cat:5,i:'👥',n:'Full Roster',d:'Hire at least 1 of every crew type',xp:150,check:()=>WK.every(w=>S.wk[w.k]>=1)},
+
+// --- Mutations ---
+{id:'first_mut',cat:6,i:'✨',n:'Shiny Discovery',d:'Find your first mutated ore',xp:20,check:()=>Object.values(S.mut).reduce((a,b)=>a+b,0)>=1},
+{id:'mut_collector',cat:6,i:'🧬',n:'Mutation Collector',d:'Find 10 mutated ores total',xp:40,check:()=>Object.values(S.mut).reduce((a,b)=>a+b,0)>=10},
+{id:'mut_hoarder',cat:6,i:'🧬',n:'Mutation Hoarder',d:'Find 100 mutated ores total',xp:100,check:()=>Object.values(S.mut).reduce((a,b)=>a+b,0)>=100},
+{id:'shiny_10',cat:6,i:'✨',n:'Shiny Hunter',d:'Find 10 Shiny ores',xp:25,check:()=>(S.mut.shiny||0)>=10},
+{id:'radio_5',cat:6,i:'☢️',n:'Radioactive',d:'Find 5 Radioactive ores',xp:40,check:()=>(S.mut.radio||0)>=5},
+{id:'crystal_3',cat:6,i:'🔷',n:'Crystalline',d:'Find 3 Crystalline ores',xp:50,check:()=>(S.mut.crystal||0)>=3},
+{id:'molten_2',cat:6,i:'🌋',n:'Molten Core',d:'Find 2 Molten ores',xp:75,check:()=>(S.mut.molten||0)>=2},
+{id:'cosmic_1',cat:6,i:'🌌',n:'Cosmic Wanderer',d:'Find 1 Cosmic ore',xp:150,check:()=>(S.mut.cosmic||0)>=1},
+{id:'void_1',cat:6,i:'🕳️',n:'Void Walker',d:'Find 1 Void ore',xp:300,check:()=>(S.mut.void||0)>=1},
+{id:'rainbow_1',cat:6,i:'🌈',n:'Rainbow Chaser',d:'Find 1 Rainbow ore',xp:1000,check:()=>(S.mut.rainbow||0)>=1},
+{id:'all_mut_types',cat:6,i:'🧬',n:'Geneticist',d:'Find at least 1 of every mutation type',xp:500,check:()=>MUT.every(m=>(S.mut[m.k]||0)>=1)},
+
+// --- Stage 2 ---
+{id:'first_magma',cat:7,i:'🔥',n:'Burn Baby Burn',d:'Take magma damage for the first time',xp:10,check:()=>(S.magmaHits||0)>=1},
+{id:'magma_survivor',cat:7,i:'🛡️',n:'Magma Survivor',d:'Survive 10 magma hits',xp:40,check:()=>(S.magmaHits||0)>=10},
+{id:'magma_immune',cat:7,i:'🛡️',n:'Firewalker',d:'Max Heat Shield and survive 50 magma hits',xp:150,check:()=>S.up.shield>=10&&(S.magmaHits||0)>=50},
+{id:'vent_dodger',cat:7,i:'💨',n:'Vent Dodger',d:'Reach 500m Stage 2 without taking magma damage',xp:100,check:()=>S.best2>=500&&(S.magmaHits||0)===0},
+{id:'silver_rush',cat:7,i:'⚪',n:'Silver Rush',d:'Sell 100 silver in one trip',xp:60,check:()=>(S.maxSilverTrip||0)>=100},
+{id:'diamond_run',cat:7,i:'💎',n:'Diamond Run',d:'Sell 5 diamonds in one trip',xp:100,check:()=>(S.maxDiamondTrip||0)>=5},
+
+// --- Feats ---
+{id:'speed_runner',cat:8,i:'⚡',n:'Speed Runner',d:'Reach 500m in under 10 minutes',xp:200,check:()=>(S.speedRun500||0)===1},
+{id:'fuel_efficient',cat:8,i:'🌿',n:'Fuel Efficient',d:'Reach 500m without refueling',xp:100,check:()=>(S.noRefuel500||0)===1},
+{id:'cargo_full',cat:8,i:'📦',n:'Packed to the Brim',d:'Fill cargo to 100% capacity',xp:30,check:()=>(S.maxCargoPct||0)>=100},
+{id:'lucky_streak',cat:8,i:'🍀',n:'Lucky Streak',d:'Get 5 Lucky Strikes in a row',xp:75,check:()=>(S.luckyStreak||0)>=5},
+{id:'gusher_king',cat:8,i:'💥',n:'Gusher King',d:'Trigger 50 Gushers',xp:50,check:()=>(S.gusherCount||0)>=50},
+{id:'rescue_beacon',cat:8,i:'🛟',n:'Beacon of Hope',d:'Be saved by Rescue Beacon 10 times',xp:40,check:()=>(S.beaconSaves||0)>=10},
+{id:'idle_master',cat:8,i:'😴',n:'Idle Master',d:'Earn $1,000,000 while AFK (offline)',xp:50,check:()=>(S.offlineEarned||0)>=1e6},
+{id:'chat_chatter',cat:8,i:'💬',n:'Chatterbox',d:'Send 100 chat messages',xp:30,check:()=>(S.chatSent||0)>=100},
+
+// --- Secret ---
+{id:'secret_cheater',cat:9,i:'🎮',n:'Cheater!',d:'Use admin cheats (shh...)',xp:0,check:()=>S.cheat===1,hidden:true},
+{id:'secret_reset',cat:9,i:'🔄',n:'Fresh Start',d:'Reset your save 5 times',xp:10,check:()=>(S.resetCount||0)>=5,hidden:true},
+{id:'secret_admin',cat:9,i:'👑',n:'Admin Abuse',d:'Open the admin panel',xp:0,check:()=>(S.adminOpened||0)===1,hidden:true},
+{id:'secret_1b',cat:9,i:'💰',n:'The Billion Club',d:'Reach $1B money at once',xp:200,check:()=>S.money>=1e9,hidden:true},
+{id:'secret_perfect',cat:9,i:'🏆',n:'Perfect Game',d:'Unlock ALL other achievements',xp:1000,check:()=>ACH.filter(a=>!a.hidden).every(a=>a.check()),hidden:true},
+];
+
+// Achievement state in S
+if(!S.ach)S.ach={};
+if(!S.achUnlocked)S.achUnlocked={};
+
+// Achievement tracking stats (persisted)
+const ACH_STATS=['coalMined','oilMined','goldMined','gemMined','silverMined','diamondMined','coalSold','oilSold','goldSold','gemSold','silverSold','diamondSold','magmaHits','maxSilverTrip','maxDiamondTrip','speedRun500','noRefuel500','maxCargoPct','luckyStreak','gusherCount','beaconSaves','offlineEarned','chatSent','resetCount','adminOpened'];
+ACH_STATS.forEach(k=>{if(!(k in S))S[k]=0});
+
+// Achievement functions
+function achCheckAll(){let newly=[];ACH.forEach(a=>{if(!a.hidden&&!S.achUnlocked[a.id]&&a.check()){S.achUnlocked[a.id]=Date.now();newly.push(a);S.ach[a.id]=S.achUnlocked[a.id]}});return newly}
+function achShowToast(a){const t=document.createElement('div');t.className='achToast';t.innerHTML=`<div class="achToastIcon">${a.i}</div><div class="achToastContent"><div class="achToastTitle">Achievement Unlocked</div><div class="achToastName">${a.n}</div><div class="achToastDesc">${a.d}</div></div>`;document.body.appendChild(t);setTimeout(()=>t.classList.add('hide'),4000);setTimeout(()=>t.remove(),4300);playMoneySfx()}
+function achInit(){ACH.forEach(a=>{if(S.ach[a.id])S.achUnlocked[a.id]=S.ach[a.id]})}
+function achRender(){const L=$('#achList'),tabs=$('#achTabs');const catSel=achCat||0;
+ tabs.innerHTML=ACH_CATS.map((c,i)=>`<button class="achTab${i===catSel?' active':''}" data-cat="${i}">${c}</button>`).join('');
+ tabs.querySelectorAll('.achTab').forEach(b=>b.onclick=()=>{achCat=+b.dataset.cat;achRender()});
+ const catA=ACH.filter(a=>a.cat===catSel);
+ let html='';let unlocked=0,total=0;
+ catA.forEach(a=>{if(!a.hidden)total++;if(S.achUnlocked[a.id]){unlocked++;html+=`<div class="achRow" title="Unlocked ${new Date(S.achUnlocked[a.id]).toLocaleDateString()}"><div class="achIcon">${a.i}</div><div class="achInfo"><div class="achName">${a.n}</div><div class="achDesc">${a.d}</div><div class="achMeta"><span class="achRarity">${a.xp} XP</span><span class="achDate">📅 ${new Date(S.achUnlocked[a.id]).toLocaleDateString()}</span></div></div></div>`}
+ else{html+=`<div class="achRow locked"><div class="achIcon">🔒</div><div class="achInfo"><div class="achName">???</div><div class="achDesc">Hidden achievement</div><div class="achMeta"><span class="achRarity">?? XP</span></div></div></div>`}});
+ L.innerHTML=html;
+ $('#achProg').textContent=`${unlocked} / ${total}`;
+ const totalUnlocked=ACH.filter(a=>!a.hidden&&S.achUnlocked[a.id]).length,totalAll=ACH.filter(a=>!a.hidden).length;
+ $('#achPts').textContent=`${ACH.filter(a=>S.achUnlocked[a.id]).reduce((s,a)=>s+a.xp,0)} XP`;
+ $('#achBadge').textContent=ACH.filter(a=>!a.hidden&&!S.achUnlocked[a.id]&&a.check()).length||'';
+ $('#achBadge').style.display=$('#achBadge').textContent?'block':'none';
+}
+let achCat=0;
+function achOpen(){achCat=0;achRender();$('#achWin').classList.add('open');lastActivity=Date.now()}
+function achClose(){$('#achWin').classList.remove('open')}
+
+// Hook into game events
+const _sell=sell;sell=function(){const cwBefore=cw();_sell.apply(this,arguments);if(C.coal)S.coalSold=(S.coalSold||0)+C.coal;if(C.oil)S.oilSold=(S.oilSold||0)+C.oil;if(C.gold)S.goldSold=(S.goldSold||0)+C.gold;if(C.gem)S.gemSold=(S.gemSold||0)+C.gem;if(C.silver)S.silverSold=(S.silverSold||0)+C.silver;if(C.diamond)S.diamondSold=(S.diamondSold||0)+C.diamond;if(cwBefore>0){const pct=Math.round(cwBefore/cap()*100);if(pct>S.maxCargoPct)S.maxCargoPct=pct}}
+const _upd=upd;upd=function(dt){_upd.apply(this,arguments);if(!inMenu&&!admOpen){achCheckAll().forEach(achShowToast)}}
+function achTrackMine(t){if(t===2)S.coalMined=(S.coalMined||0)+1;else if(t===3)S.oilMined=(S.oilMined||0)+1;else if(t===5)S.goldMined=(S.goldMined||0)+1;else if(t===6)S.gemMined=(S.gemMined||0)+1;else if(t===8)S.silverMined=(S.silverMined||0)+1;else if(t===9)S.diamondMined=(S.diamondMined||0)+1}
+
 const fx=n=>n>=100?Math.round(n)+'':n>=10?n.toFixed(1).replace(/\.0$/,''):n.toFixed(2).replace(/\.?0+$/,'');
 const fmt=n=>n>=1e12?(n/1e12).toFixed(1)+'T':n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':Math.floor(n)+'';
 // world
@@ -180,6 +425,9 @@ const STG=[{n:'Topsoil',y:1},{n:'Clay Caverns',y:30,bg:'#2e140c',c:'#b5562a'},{n
 const STG2=[{n:'Basalt Depths',y:1,bg:'#1b0e16',c:'#8a4a5a'},{n:'Ember Vaults',y:110,bg:'#240c0a',c:'#d0502a'},{n:'Mantle Core',y:220,bg:'#2a0a14',c:'#ff3a2a'}];let STGc=S.stage==2?STG2:STG;
 const stg=y=>{let i=0;while(i+1<STGc.length&&y>=STGc[i+1].y)i++;return i};let curStg=0;
 let inMenu=true,admOpen=false;const ADM={fuel:0,fast:0};const parts=[],pops=[],held={l:0,r:0,u:0,d:0};
+// Anti-AFK: idle timeout kicks to main menu after 5 minutes of inactivity
+const IDLE_LIMIT=300; // seconds
+let idleTime=0,lastActivity=Date.now();
 // Audio: generated in the browser with WebAudio (no files, nothing to expire).
 let ac,mg,sg,musicTimer,nextT=0,step=0,musicEnabled=true,musicPlaying=false;
 try{musicEnabled=localStorage.getItem('ddt_music')!=='off'}catch(e){}
@@ -210,24 +458,33 @@ function pop(x,y,txt,c='#fff'){pops.push({x,y,txt,c,l:1.2})}
 function burst(x,y,c,n=8,big){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*(big?380:260),vy:-Math.random()*(big?300:220),l:.5+Math.random()*.4,c,s:big?5+Math.random()*7:5,r:Math.random()*6,vr:(Math.random()-.5)*14});
  if(big){for(let i=0;i<5;i++)parts.push({x,y,vx:(Math.random()-.5)*90,vy:-Math.random()*60,l:.45,c:'rgba(255,255,255,.7)',s:10,puff:1,r:0,vr:0});shake=.18}}
 function sell(){let g=0;for(const k of['coal','oil','gold','gem','silver','diamond'])g+=C[k]*ov(k);g=Math.round((g+CB.v)*mult());
- if(g>0){S.money+=g;S.earned+=g;pop((P.x+.5)*T,T*.2,'+$'+fmt(g),'#ffe35a');toast('Sold cargo for $'+fmt(g)+(CB.n?' \u{1F9EC}'+CB.n+' mutated!':''));playMoneySfx()}
+ if(g>0){S.money+=g;S.earned+=g;pop((P.x+.5)*T,T*.2,'+$'+fmt(g),'#ffe35a');toast('Sold cargo for $'+fmt(g)+(CB.n?' \u{1F9EC}'+CB.n+' mutated!':''));playMoneySfx()
+  if(C.silver>S.maxSilverTrip)S.maxSilverTrip=C.silver;if(C.diamond>S.maxDiamondTrip)S.maxDiamondTrip=C.diamond}
  C.coal=C.oil=C.gold=C.gem=C.silver=C.diamond=0;CB.v=0;CB.n=0;fuel=fmax();save()}
 const ventPh=(x,y)=>{const c=(time+((x*7+y*13)%9)*.45)%4;return c<2.7?0:c<3.4?1:c<3.8?2:0};
-function burn(){P.hurt=1.4;const f=fmax()*.3*(S.drill>=3?.5:1)*(1-S.up.shield*.05);if(!ADM.fuel)fuel-=f;shake=.3;burst((P.x+.5)*T,(P.y+.5)*T,'#ff7a1a',14,1);toast('🔥 Magma burn! -'+Math.round(f/fmax()*100)+'% fuel');beep(120,.2,'sawtooth',.06)}
+function burn(){P.hurt=1.4;const f=fmax()*.3*(S.drill>=3?.5:1)*(1-S.up.shield*.05);if(!ADM.fuel)fuel-=f;shake=.3;burst((P.x+.5)*T,(P.y+.5)*T,'#ff7a1a',14,1);toast('🔥 Magma burn! -'+Math.round(f/fmax()*100)+'% fuel');beep(120,.2,'sawtooth',.06);S.magmaHits=(S.magmaHits||0)+1}
 function rebuild(){gen();STGc=S.stage==2?STG2:STG;curStg=0;P.x=6;P.y=0;P.mv=null;P.dig=null;P.rise=false;P.hurt=0;C.coal=C.oil=C.gold=C.gem=C.silver=C.diamond=0;CB.v=0;CB.n=0;mutReset();fuel=fmax()}
 function switchStage(n,force){if(!force&&(P.y>.01||P.rise)){toast('Return to the surface first (press H)');return}
  S.stage=n;rebuild();toast(n==2?'🔥 Welcome to Stage 2: Magma Mantle':'Back to Stage 1');save();closeP()}
 function arrive(){sell()}
-function rescue(){const kp=S.up.beacon*.1;toast(kp?'⛽ Out of fuel! Beacon saved '+Math.round(kp*100)+'% of your cargo':'⛽ Out of fuel! Cargo lost');for(const k in C)C[k]=Math.floor(C[k]*kp);CB.v*=kp;CB.n=Math.floor(CB.n*kp);P.mv=null;P.dig=null;P.x=Math.round(P.x);P.rise=true;fuel=fmax()*.3}
+function rescue(){const kp=S.up.beacon*.1;toast(kp?'⛽ Out of fuel! Beacon saved '+Math.round(kp*100)+'% of your cargo':'⛽ Out of fuel! Cargo lost');if(kp>0)S.beaconSaves=(S.beaconSaves||0)+1;for(const k in C)C[k]=Math.floor(C[k]*kp);CB.v*=kp;CB.n=Math.floor(CB.n*kp);P.mv=null;P.dig=null;P.x=Math.round(P.x);P.rise=true;fuel=fmax()*.3}
 function home(){if(P.y<=0||P.rise)return;P.mv=null;P.dig=null;P.x=Math.round(P.x);P.y=Math.round(P.y);P.rise=true;audio()}
 const stepT=()=>.15/speed();
 function upd(dt){
  time+=dt;mk.t-=dt;shake=Math.max(0,shake-dt);
  if(mk.t<=0){mk.t=12;for(const k of['coal','oil']){const o=mk[k].m;mk[k].m=Math.max(.45,Math.min(1.5,o+(Math.random()-.5)*.5));mk[k].up=mk[k].m>=o}}
- S.money+=inc()*dt;S.earned+=inc()*dt;msCheck();{const dm=Math.round(P.y*3);if(S.stage==2){if(dm>S.best2)S.best2=dm}else if(dm>S.best)S.best=dm;const s2=stg(Math.round(P.y));if(s2!==curStg){if(s2>curStg)toast('\u2B07 Entering '+STGc[s2].n+'!');curStg=s2}}
+ S.money+=inc()*dt;S.earned+=inc()*dt;msCheck();{const dm=Math.round(P.y*3);if(S.stage==2){if(dm>S.best2)S.best2=dm}else if(dm>S.best){S.best=dm;if(dm>=500&&time<600)S.speedRun500=1;if(dm>=500&&fuel===fmax())S.noRefuel500=1}const s2=stg(Math.round(P.y));if(s2!==curStg){if(s2>curStg)toast('\u2B07 Entering '+STGc[s2].n+'!');curStg=s2}}
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.vy+=(p.puff?-20:700)*dt;p.r+=p.vr*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if((p.l-=dt)<=0)parts.splice(i,1)}
  for(let i=pops.length-1;i>=0;i--){pops[i].y-=40*dt;if((pops[i].l-=dt)<=0)pops.splice(i,1)}
  if(open||inMenu||admOpen)return;
+ // Anti-AFK idle check
+ idleTime=(Date.now()-lastActivity)/1000;
+ if(idleTime>IDLE_LIMIT){
+  toast('⏱ Idle timeout — kicked to main menu');
+  for(const k in held)held[k]=0;
+  closeP();home();showMenu();return
+ }
+ if(idleTime>IDLE_LIMIT-30)toast('⏱ Inactive: '+Math.ceil(IDLE_LIMIT-idleTime)+'s until menu');
  if(S.stage==2){P.hurt=Math.max(0,(P.hurt||0)-dt);const py=Math.round(P.y);let warn=false;
   for(let y=Math.max(1,py-3);y<=Math.min(H-1,py+3);y++)for(let x=0;x<W;x++)if(G[y*W+x]==7){const ph=ventPh(x,y);if(ph==1)warn=true;else if(ph==2&&!P.hurt&&Math.hypot(P.x-x,P.y-y)<1.6)burn()}
   if(warn&&time-pw>.5){pw=time;beep(170,.09,'sawtooth',.03)}}
@@ -246,11 +503,11 @@ function upd(dt){
  if(!P.dig||P.dig.tx!=tx||P.dig.ty!=ty)P.dig={tx,ty,p:0};
  const hard=hardOf(t,ty);P.dig.p+=ADM.fast?1:dt*power()/(hard*.3);
  if(Math.random()<dt*20)burst((tx+.5)*T,(ty+.5)*T,col(tx,ty,t),2);
- if(P.dig.p>=1){G[ty*W+tx]=0;const mi=M[ty*W+tx];M[ty*W+tx]=0;P.dig=null;burst((tx+.5)*T,(ty+.5)*T,col(tx,ty,t),14,1);playBlockSfx();
+ if(P.dig.p>=1){G[ty*W+tx]=0;const mi=M[ty*W+tx];M[ty*W+tx]=0;P.dig=null;burst((tx+.5)*T,(ty+.5)*T,col(tx,ty,t),14,1);playBlockSfx();achTrackMine(t);
   if(t==5){C.gold++;beep(520,.07,'sine',.06);pop((tx+.5)*T,(ty+.5)*T,'+1 gold','#ffd93d')}if(t==6){C.gem++;beep(880,.09,'sine',.07);pop((tx+.5)*T,(ty+.5)*T,'+1 gem','#8ff')}if(t==8){C.silver++;beep(640,.07,'sine',.06);pop((tx+.5)*T,(ty+.5)*T,'+1 silver','#e6eef5')}if(t==9){C.diamond++;beep(1040,.14,'sine',.08);pop((tx+.5)*T,(ty+.5)*T,'+1 DIAMOND','#8ff6ff');toast('💠 Diamond!')}if(t==2){C.coal++;beep(220,.06);pop((tx+.5)*T,(ty+.5)*T,'+1 coal','#fff')}
   if(t==3){C.oil++;beep(330,.08,'sine',.07);pop((tx+.5)*T,(ty+.5)*T,'+1 oil','#ffe35a');
-   if(Math.random()<Math.min(.5,.06*CFG.luck)){const b=Math.round(60*BAL.sell*mult()*(1+ty/30));S.money+=b;S.earned+=b;toast('💥 GUSHER! +$'+fmt(b));playMoneySfx()}}
-  if(wg&&Math.random()<Math.min(.9,S.up.lucky*.02*CFG.luck)){const lk=({2:'coal',3:'oil',5:'gold',6:'gem',8:'silver',9:'diamond'})[t];if(lk&&cw()+wg<=cap()){C[lk]++;pop((tx+.5)*T,(ty-.1)*T,'LUCKY x2!','#ffe45c')}}
+   if(Math.random()<Math.min(.5,.06*CFG.luck)){const b=Math.round(60*BAL.sell*mult()*(1+ty/30));S.money+=b;S.earned+=b;toast('💥 GUSHER! +$'+fmt(b));playMoneySfx();S.gusherCount=(S.gusherCount||0)+1}}
+  if(wg&&Math.random()<Math.min(.9,S.up.lucky*.02*CFG.luck)){const lk=({2:'coal',3:'oil',5:'gold',6:'gem',8:'silver',9:'diamond'})[t];if(lk&&cw()+wg<=cap()){C[lk]++;pop((tx+.5)*T,(ty-.1)*T,'LUCKY x2!','#ffe45c');S.luckyStreak=(S.luckyStreak||0)+1}else{S.luckyStreak=0}}
   if(mi&&wg)gotMut(mi-1,t,tx,ty);
   }
 }
@@ -384,14 +641,32 @@ function closeP(){open=false;$('#pn').classList.remove('show');$('#bar').style.d
 setInterval(()=>{if(open)rend()},500);
 $('#tu').onclick=()=>{tab='up';rend()};$('#tw').onclick=()=>{tab='wk';rend()};$('#tshop').onclick=()=>{tab='shop';rend()};$('#tmut').onclick=()=>{tab='mut';rend()};$('#tst').onclick=()=>{tab='st';rend()};$('#rs').onclick=closeP;
 document.querySelectorAll('#bar .seg').forEach(b=>b.onclick=()=>{audio();const a=b.dataset.a;a=='home'?home():openP(a)});
+// Achievements button
+$('#achBtn').onclick=()=>{playButtonSfx();achOpen()};$('#achClose').onclick=()=>{playButtonSfx();achClose()};
 // input
 const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'};
-addEventListener('keydown',e=>{if(inMenu||admOpen)return;audio();if(e.key=='Escape'||e.key=='u'){playButtonSfx();open?closeP():openP('up');return}if(e.key=='h'&&!open){playButtonSfx();home();return}const k=KM[e.key];if(k&&!open){held[k]=1;e.preventDefault()}});
+addEventListener('keydown',e=>{if(inMenu||admOpen||document.activeElement===$('#chatInput'))return;audio();if(e.key=='Escape'||e.key=='u'){playButtonSfx();open?closeP():openP('up');return}if(e.key=='h'&&!open){playButtonSfx();home();return}const k=KM[e.key];if(k&&!open){held[k]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)held[k]=0});
 document.querySelectorAll('#dp button').forEach(b=>{const k=b.getAttribute('d');
  b.addEventListener('pointerdown',e=>{e.preventDefault();audio();if(!open)held[k]=1;b.setPointerCapture(e.pointerId)});
  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>held[k]=0)});
 document.addEventListener('contextmenu',e=>e.preventDefault());
+// Anti-AFK: track user activity
+function act(){lastActivity=Date.now()}
+['keydown','mousedown','touchstart','pointerdown'].forEach(t=>addEventListener(t,act,{passive:true}));
+// Online Chat (polls /api/chat)
+let chatOpen=false,chatMsgs=[],chatUnread=0,chatSince=0,chatPollTimer=0;
+function chatRender(){const L=$('#chatLog');L.innerHTML=chatMsgs.map(m=>`<div class="chatMsg ${m.me?'me':''} ${m.sys?'sys':''}"><div class="meta"><span class="name">${esc(m.name)}</span><span class="time">${m.time}</span></div><div class="text">${esc(m.text)}</div></div>`).join('');L.scrollTop=L.scrollHeight}
+function chatAdd(msg){const exists=chatMsgs.some(x=>x.id===msg.id);if(exists)return;const me=msg.user===ACCT;chatMsgs.push({...msg,me});if(chatMsgs.length>100)chatMsgs.shift();chatRender();if(!me&&!chatOpen){chatUnread++;$('#chatBadge').textContent=chatUnread>99?'99+':chatUnread;$('#chatBadge').style.display='block'}}
+async function chatPoll(){if(!TOKEN)return;try{const r=await fetch('/api/chat?since='+chatSince,{headers:{Authorization:'Bearer '+TOKEN},cache:'no-store'});if(r.ok){const j=await r.json();if(j.messages?.length){j.messages.forEach(chatAdd);chatSince=j.serverTime||Date.now()}}}catch(e){}}
+async function chatSend(){const v=$('#chatInput').value.trim();if(!v||!TOKEN)return;playButtonSfx();S.chatSent=(S.chatSent||0)+1;const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify({text:v})});if(r.ok){const j=await r.json();if(j.message)chatAdd(j.message)}else if(r.status===429)toast('Chat cooldown, slow down');else if(r.status===401)toast('Please log in to chat');$('#chatInput').value='';$('#chatSend').disabled=true}
+$('#chatBtn').onclick=()=>{playButtonSfx();chatOpen=!chatOpen;$('#chatWin').classList.toggle('open',chatOpen);if(chatOpen){chatUnread=0;$('#chatBadge').style.display='none';chatPoll();setTimeout(()=>$('#chatInput').focus(),50);chatPollTimer=setInterval(chatPoll,3000)}else{clearInterval(chatPollTimer)}}
+$('#chatClose').onclick=()=>{playButtonSfx();chatOpen=false;$('#chatWin').classList.remove('open');clearInterval(chatPollTimer)}
+$('#chatInput').addEventListener('input',e=>{$('#chatSend').disabled=!e.target.value.trim()})
+$('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();chatSend()}})
+$('#chatSend').onclick=chatSend;
+// Welcome message for new players
+if(!TOKEN)$('#chatLog').innerHTML='<div class="chatMsg sys"><div class="meta"><span class="name">System</span><span class="time"></span></div><div class="text">Log in to join the global chat!</div></div>';
 // Accounts, cloud save, main menu, leaderboard
 let TOKEN='',ACCT='',EP='';try{TOKEN=localStorage.getItem('ddt_tok')||'';ACCT=localStorage.getItem('ddt_acct')||'';EP=localStorage.getItem('ddt_ep')||''}catch(e){}
 function setEp(v){EP=String(v);try{localStorage.setItem('ddt_ep',EP)}catch(e){}}
@@ -426,7 +701,7 @@ async function authGo(kind){if(authBusy)return;const u=$('#au').value.trim(),p=$
  $('#apass').value='';const g=await api('/api/save','GET'),c=g.ok?g.j.save:null;if(g.ok)setEp(g.j.ep);
  if(c&&(+c.earned||0)>=S.earned){applySave(c);toast('Progress loaded from your account')}else await cloudPush(1);
  authBusy=false;amsg('');showMenu()}
-async function logout(){await cloudPush();await api('/api/auth','POST',{action:'logout'});S.money=S.best=S.earned=S.cheat=S.best2=S.s2=S.drill=0;S.stage=1;for(const k in S.up)S.up[k]=0;for(const k in S.wk)S.wk[k]=0;for(const k in S.mut)S.mut[k]=0;S.seen=0;
+async function logout(){clearInterval(chatPollTimer);chatMsgs=[];chatSince=0;await cloudPush();await api('/api/auth','POST',{action:'logout'});S.money=S.best=S.earned=S.cheat=S.best2=S.s2=S.drill=0;S.stage=1;for(const k in S.up)S.up[k]=0;for(const k in S.wk)S.wk[k]=0;for(const k in S.mut)S.mut[k]=0;S.seen=0;
  try{localStorage.removeItem('ddt1');localStorage.removeItem('ddt_tok');localStorage.removeItem('ddt_acct');localStorage.removeItem('ddt_ep')}catch(e){}TOKEN='';location.reload()}
 // menu
 function showMenu(){inMenu=true;for(const k in held)held[k]=0;const li=!!TOKEN;$('#aform').style.display=li?'none':'flex';$('#awho').style.display=li?'flex':'none';$('#awhot').textContent=ACCT;
@@ -448,10 +723,10 @@ function nextPop(){if(popOn||!popQ.length||admOpen)return;popOn=true;const p=pop
 $('#ppok').onclick=()=>{$('#pop').className='';popOn=false;nextPop()};
 const MS=[1e4,1e5,1e6,1e7,1e8,2.5e8,5e8,1e9];let msI=MS.filter(v=>S.earned>=v).length;
 function msCheck(){if(msI<MS.length&&S.earned>=MS[msI]){const v=MS[msI++];if(v>=BAL.goal){showPop('\u{1F3C6} BILLIONAIRE!','You earned your first $1,000,000,000. You are a true Deep Drill Tycoon!','event');fanfare()}else toast('\u{1F3AF} Milestone: $'+fmt(v)+' earned in total')}}
-function catchUp(){const t=+S.seen;if(!t)return;const gap=Math.min(BAL.offCap,Math.max(0,(Date.now()-t)/1000));S.seen=Date.now();if(gap<120)return;const g=Math.floor(inc()*gap*BAL.offEff);if(g<=0)return;S.money+=g;S.earned+=g;
+function catchUp(){const t=+S.seen;if(!t)return;const gap=Math.min(BAL.offCap,Math.max(0,(Date.now()-t)/1000));S.seen=Date.now();if(gap<120)return;const g=Math.floor(inc()*gap*BAL.offEff);if(g<=0)return;S.money+=g;S.earned+=g;S.offlineEarned=(S.offlineEarned||0)+g;
  setTimeout(()=>showPop('\u{1F477} Welcome back!','Your crew kept working while you were away: +$'+fmt(g)+' ('+(gap>=3600?(gap/3600).toFixed(1)+' h':Math.round(gap/60)+' min')+' at 50% pay, 12 h max).'),500)}
 let hidAt=0;
-addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();save()}else if(hidAt){const gap=Math.min(BAL.offCap,(Date.now()-hidAt)/1000);hidAt=0;S.seen=Date.now();if(gap>=30){const g=Math.floor(inc()*gap*BAL.offEff);if(g>0){S.money+=g;S.earned+=g;toast('\u{1F477} Crew earned $'+fmt(g)+' while the tab was hidden')}}cfgPoll()}});
+addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();save()}else if(hidAt){const gap=Math.min(BAL.offCap,(Date.now()-hidAt)/1000);hidAt=0;S.seen=Date.now();if(gap>=30){const g=Math.floor(inc()*gap*BAL.offEff);if(g>0){S.money+=g;S.earned+=g;S.offlineEarned=(S.offlineEarned||0)+g;toast('\u{1F477} Crew earned $'+fmt(g)+' while the tab was hidden')}}cfgPoll()}});
 let ANN=null,annHide='',annSeen='',giftSeen='',claiming=false;const evEnd={luck:0,mut:0,inc:0};
 try{annHide=localStorage.getItem('ddt_annh')||'';annSeen=localStorage.getItem('ddt_anns')||'';giftSeen=localStorage.getItem('ddt_gift')||''}catch(e){}
 const cd=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -512,10 +787,10 @@ const cheat=()=>{S.cheat=1;save()};
 const ACT=[[()=>'+$1,000',()=>{S.money+=1e3}],[()=>'+$1,000,000',()=>{S.money+=1e6}],[()=>'+$1B',()=>{S.money+=1e9}],[()=>'x1000 Luck: '+(CFG.luck>=1000?'ON':'OFF'),()=>{CFG.luck=CFG.luck>=1000?1:1000;mutRefresh()}],
  [()=>'Unlock Stage 2',()=>{S.s2=1}],[()=>'Switch stage',()=>{if(S.s2)switchStage(S.stage==2?1:2,1);else S.s2=1}],[()=>'Best drill',()=>{S.drill=3}],[()=>'Max upgrades',()=>{for(const u of UP)S.up[u.k]=u.m||MAXL;fuel=fmax()}],[()=>'+10 of each crew',()=>{for(const k in S.wk)S.wk[k]+=10}],[()=>'Refuel',()=>{fuel=fmax()}],
  [()=>'Infinite fuel: '+(ADM.fuel?'ON':'OFF'),()=>{ADM.fuel^=1}],[()=>'Instant dig: '+(ADM.fast?'ON':'OFF'),()=>{ADM.fast^=1}],
- [()=>rsArm?'Tap again to confirm':'Reset save',()=>{if(!rsArm){rsArm=true;return 1}S.money=S.best=S.earned=S.cheat=S.best2=S.s2=S.drill=0;S.stage=1;for(const k in S.up)S.up[k]=0;for(const k in S.wk)S.wk[k]=0;for(const k in S.mut)S.mut[k]=0;S.seen=0;save();cloudPush(1);setTimeout(()=>location.reload(),800);return 1}]];
+ [()=>rsArm?'Tap again to confirm':'Reset save',()=>{if(!rsArm){rsArm=true;return 1}S.money=S.best=S.earned=S.cheat=S.best2=S.s2=S.drill=0;S.stage=1;for(const k in S.up)S.up[k]=0;for(const k in S.wk)S.wk[k]=0;for(const k in S.mut)S.mut[k]=0;S.seen=0;S.resetCount=(S.resetCount||0)+1;save();cloudPush(1);setTimeout(()=>location.reload(),800);return 1}]];
 function admRender(){$('#abtn').innerHTML=ACT.map((a,i)=>`<button class="buy" data-i="${i}">${a[0]()}</button>`).join('')}
 function admView(p){$('#alog').style.display=p?'none':'flex';$('#apan').style.display=p==1?'flex':'none';$('#aab').style.display=p==3?'flex':'none';$('#asrv').style.display=p==2?'flex':'none';if(p==1){rsArm=false;admRender()}else if(!p){$('#aerr').textContent='';$('#apw').value='';setTimeout(()=>$('#apw').focus(),50)}}
-function admToggle(on){admOpen=on;for(const k in held)held[k]=0;adm.style.display=on?'flex':'none';if(on)admView(admOK);else nextPop()}
+function admToggle(on){admOpen=on;for(const k in held)held[k]=0;adm.style.display=on?'flex':'none';if(on){admView(admOK);S.adminOpened=1}else nextPop()}
 async function admTry(){try{if(await sha('ddt:'+$('#apw').value)===AH){admOK=true;admView(1)}else{$('#aerr').textContent='Wrong password';$('#apw').value=''}}catch(e){$('#aerr').textContent='Needs a secure (https) page'}}
 $('#aok').onclick=admTry;$('#apw').addEventListener('keydown',e=>{if(e.key==='Enter')admTry()});
 adm.addEventListener('click',e=>{if(e.target.dataset.close)admToggle(false);const i=e.target.dataset.i;if(i!=null){const r=ACT[+i][1]();if(!r)cheat();admRender()}});
@@ -548,6 +823,6 @@ $('#asrv').addEventListener('click',async e=>{const b=e.target.closest('button[d
  if(!r.ok)$('#asmsg').textContent=r.j.error||'Failed';else{await asLoad();$('#asmsg').textContent={reset_stats:'Stats reset',delete_user:'Profile deleted',reset_lb:'Leaderboard reset'}[a]}});
 addEventListener('keydown',e=>{if(e.altKey&&e.code==='KeyT'){e.preventDefault();admToggle(!admOpen)}else if(e.key==='Escape'&&admOpen)admToggle(false)});
 
-mutReset();catchUp();cfgPoll();evRender();
+mutReset();catchUp();cfgPoll();evRender();achInit();
 showMenu();
 </script></body></html>
