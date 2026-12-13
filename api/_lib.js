@@ -27,4 +27,19 @@ async function authUser(req) {
   if (!(await redis.exists('ddt:user:' + u))) { await redis.del(sk); req.deleted = true; return null; }
   return u;
 }
-module.exports = { redis, crypto, sha, ipOf, asObj, body, bearer, rateLimit, authUser };
+const CFG_KEY = 'ddt:cfg';
+// Turns the stored live config into what clients see (expired boosts / announcements dropped, times as seconds left).
+function cfgView(c) {
+  const now = Date.now(); c = c || {};
+  const out = { v: 1, luck: 1, mut: 1, inc: 1, lr: 0, mr: 0, ir: 0, ann: null, gift: null, t: now };
+  for (const [k, rk] of [['luck', 'lr'], ['mut', 'mr'], ['inc', 'ir']]) {
+    const b = c[k];
+    if (b && b.v > 1 && (!b.until || b.until > now)) { out[k] = b.v; out[rk] = b.until ? Math.ceil((b.until - now) / 1000) : 0; }
+  }
+  const a = c.ann;
+  if (a && a.text && (!a.until || a.until > now)) out.ann = { id: a.id, text: a.text, kind: a.kind, r: a.until ? Math.ceil((a.until - now) / 1000) : 0 };
+  const g = c.gift;
+  if (g && now - g.t < 86400000) out.gift = { id: g.id, to: g.to, amount: g.amount, note: g.note || '' };
+  return out;
+}
+module.exports = { CFG_KEY, cfgView, redis, crypto, sha, ipOf, asObj, body, bearer, rateLimit, authUser };

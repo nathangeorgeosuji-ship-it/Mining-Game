@@ -1,4 +1,4 @@
-const { redis, crypto, ipOf, asObj, body } = require('./_lib');
+const { redis, crypto, ipOf, asObj, body, CFG_KEY, cfgView } = require('./_lib');
 
 const LB = 'ddt:lb', NAMES = 'ddt:names', FLOOR = 'ddt:lbfloor';
 const h = (s) => crypto.createHash('sha256').update(String(s)).digest();
@@ -19,6 +19,37 @@ module.exports = async (req, res) => {
     const b = body(req), action = String(b.action || '');
     const user = String(b.username || '').toLowerCase();
     const needUser = () => /^[a-z0-9_]{3,12}$/.test(user);
+
+    // ---- Admin Abuse: live events that every connected player picks up within ~10 s ----
+    if (['cfg_get', 'announce', 'clear_ann', 'boost', 'reset_boost', 'gift'].includes(action)) {
+      const cfg = asObj(await redis.get(CFG_KEY)) || {}, now = Date.now();
+      const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(Number(v)) ? Number(v) : lo));
+      const until = (m) => { m = clamp(m, 0, 43200); return m ? now + m * 60000 : 0; };
+      if (action === 'announce') {
+        const text = String(b.text || '').trim().slice(0, 220);
+        if (!text) return res.status(400).json({ error: 'Write a message first' });
+        const kind = ['info', 'event', 'warn'].includes(b.kind) ? b.kind : 'info';
+        cfg.ann = { id: now.toString(36) + crypto.randomBytes(3).toString('hex'), text, kind, until: until(b.minutes) };
+      } else if (action === 'clear_ann') {
+        delete cfg.ann;
+      } else if (action === 'boost') {
+        const u = until(b.minutes);
+        for (const k of ['luck', 'mut', 'inc']) {
+          if (b[k] === undefined || b[k] === null || b[k] === '') continue;
+          const v = clamp(b[k], 1, 1000);
+          if (v > 1) cfg[k] = { v, until: u }; else delete cfg[k];
+        }
+      } else if (action === 'reset_boost') {
+        delete cfg.luck; delete cfg.mut; delete cfg.inc;
+      } else if (action === 'gift') {
+        const amount = Math.floor(clamp(b.amount, 0, 1e15)), to = String(b.to || 'all').toLowerCase().trim() || 'all';
+        if (amount < 1) return res.status(400).json({ error: 'Enter an amount' });
+        if (to !== 'all' && !/^[a-z0-9_]{3,12}$/.test(to)) return res.status(400).json({ error: 'bad player name' });
+        cfg.gift = { id: now.toString(36) + crypto.randomBytes(3).toString('hex'), to, amount, note: String(b.note || '').slice(0, 60), t: now };
+      }
+      if (action !== 'cfg_get') await redis.set(CFG_KEY, cfg);
+      return res.status(200).json({ ok: true, cfg: cfgView(cfg) });
+    }
 
     if (action === 'list') {
       let cursor = '0'; const keys = [];
