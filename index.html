@@ -221,46 +221,6 @@ addEventListener('resize',rs);rs();
 let S={money:0,best:0,earned:0,cheat:0,best2:0,s2:0,stage:1,drill:0,up:{power:0,speed:0,cargo:0,fuel:0,value:0,eco:0,lucky:0,beacon:0,train:0,shield:0,catalyst:0,splice:0},wk:{rough:0,driller:0,eng:0,baron:0,geo:0,fore:0,diver:0,tycoon:0},mut:{shiny:0,radio:0,crystal:0,molten:0,cosmic:0,void:0,rainbow:0},seen:0};
 try{const s=JSON.parse(localStorage.getItem('ddt1')||'null');if(s){S.money=s.money||0;Object.assign(S.up,s.up);Object.assign(S.wk,s.wk);Object.assign(S.mut,s.mut);S.seen=+s.seen||0;S.best=s.best||0;S.earned=s.earned||s.money||0;S.cheat=s.cheat||0;S.best2=s.best2||0;S.s2=s.s2?1:0;S.stage=S.s2&&s.stage==2?2:1;S.drill=Math.min(3,s.drill||0)}}catch(e){}
 const save=()=>{S.seen=Date.now();try{localStorage.setItem('ddt1',JSON.stringify(S))}catch(e){}lbSave();cloudSoon()};setInterval(save,4000);
-
-// ===== OFFLINE MODE =====
-// Set to true to play completely offline (no server needed)
-// All data saved to localStorage, no account/login required
-const OFFLINE_MODE=true; // Change to false if you have a backend deployed
-
-// Offline mode stubs - replace API calls with localStorage operations
-async function api(path,method,body){
- if(OFFLINE_MODE){
-  if(path==='/api/auth'&&method==='POST'){
-   const b=body||{};
-   if(b.action==='signup'){
-    const exists=!!localStorage.getItem('ddt_user_'+b.username.toLowerCase());
-    if(exists)return{status:400,ok:false,j:{error:'Username taken'}};
-    localStorage.setItem('ddt_user_'+b.username.toLowerCase(),JSON.stringify({name:b.username,pass:b.password}));
-    return{status:200,ok:true,j:{token:'offline_'+b.username,name:b.username}};
-   }
-   if(b.action==='login'){
-    const u=localStorage.getItem('ddt_user_'+b.username.toLowerCase());
-    if(!u)return{status:401,ok:false,j:{error:'Invalid credentials'}};
-    const ud=JSON.parse(u);
-    if(ud.pass!==b.password)return{status:401,ok:false,j:{error:'Invalid credentials'}};
-    return{status:200,ok:true,j:{token:'offline_'+b.username,name:b.username}};
-   }
-   return{status:400,ok:false,j:{error:'Bad action'}};
-  }
-  if(path==='/api/save'&&method==='GET')return{status:200,ok:true,j:{save:S,ep:'offline'}};
-  if(path==='/api/save'&&method==='PUT')return{status:200,ok:true,j:{}};
-  if(path==='/api/scores'&&method==='GET'){
-   const lb=lbGet().slice(0,10).map(r=>({n:r.n,d:r.d,e:r.e,me:r.n===pName}));
-   return{status:200,ok:true,j:lb};
-  }
-  if(path==='/api/scores'&&method==='POST')return{status:200,ok:true,j:{ok:true}};
-  if(path==='/api/config'&&method==='GET')return{status:200,ok:true,j:{v:1,luck:1,mut:1,inc:1,lr:0,mr:0,ir:0,ann:null,gift:null,t:Date.now()}};
-  if(path==='/api/config'&&method==='POST')return{status:200,ok:true,j:{ok:true,amount:0}};
-  if(path==='/api/chat'&&method==='GET')return{status:200,ok:true,j:{messages:[],serverTime:Date.now()}};
-  if(path==='/api/chat'&&method==='POST'){const b=body||{};return{status:200,ok:true,j:{message:{id:Date.now(),user:pName,name:pName,text:b.text,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),ts:Date.now()}}}};
-  if(path==='/api/admin')return{status:401,ok:false,j:{error:'Offline mode'}};
-  return{status:404,ok:false,j:{error:'Not found'}};
- }
 /*BAL-START*/
 // ===== BALANCE (v4 "hard mode"). Everything that sets the pace of the game lives in this block. =====
 const BAL={sell:.4,crew:.05,cost:3,ccost:1,hard:1.5,fuel:1.3,gate:6e6,mutBase:.04,offEff:.5,offCap:43200,goal:1e9};
@@ -694,29 +654,27 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 // Anti-AFK: track user activity
 function act(){lastActivity=Date.now()}
 ['keydown','mousedown','touchstart','pointerdown'].forEach(t=>addEventListener(t,act,{passive:true}));
-// Online Chat (polls /api/chat) - works in offline mode too (local only)
+// Account session is initialized before chat UI checks whether the player is signed in.
+let TOKEN='',ACCT='',EP='';try{TOKEN=localStorage.getItem('ddt_tok')||'';ACCT=localStorage.getItem('ddt_acct')||'';EP=localStorage.getItem('ddt_ep')||''}catch(e){}
+// Online Chat (polls /api/chat)
 let chatOpen=false,chatMsgs=[],chatUnread=0,chatSince=0,chatPollTimer=0;
 function chatRender(){const L=$('#chatLog');L.innerHTML=chatMsgs.map(m=>`<div class="chatMsg ${m.me?'me':''} ${m.sys?'sys':''}"><div class="meta"><span class="name">${esc(m.name)}</span><span class="time">${m.time}</span></div><div class="text">${esc(m.text)}</div></div>`).join('');L.scrollTop=L.scrollHeight}
 function chatAdd(msg){const exists=chatMsgs.some(x=>x.id===msg.id);if(exists)return;const me=msg.user===ACCT;chatMsgs.push({...msg,me});if(chatMsgs.length>100)chatMsgs.shift();chatRender();if(!me&&!chatOpen){chatUnread++;$('#chatBadge').textContent=chatUnread>99?'99+':chatUnread;$('#chatBadge').style.display='block'}}
-async function chatPoll(){if(!TOKEN||OFFLINE_MODE)return;try{const r=await fetch('/api/chat?since='+chatSince,{headers:{Authorization:'Bearer '+TOKEN},cache:'no-store'});if(r.ok){const j=await r.json();if(j.messages?.length){j.messages.forEach(chatAdd);chatSince=j.serverTime||Date.now()}}}catch(e){}}
-async function chatSend(){const v=$('#chatInput').value.trim();if(!v||!TOKEN)return;playButtonSfx();S.chatSent=(S.chatSent||0)+1;const msg={id:Date.now()+'-'+Math.random().toString(36).slice(2,8),user:ACCT,name:pName,text:v,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),ts:Date.now()};chatAdd(msg);if(!OFFLINE_MODE){try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify({text:v})});if(!r.ok&&r.status===429)toast('Chat cooldown');}catch(e){}}$('#chatInput').value='';$('#chatSend').disabled=true}
-$('#chatBtn').onclick=()=>{playButtonSfx();chatOpen=!chatOpen;$('#chatWin').classList.toggle('open',chatOpen);if(chatOpen){chatUnread=0;$('#chatBadge').style.display='none';if(!OFFLINE_MODE){chatPoll();chatPollTimer=setInterval(chatPoll,3000)}setTimeout(()=>$('#chatInput').focus(),50)}else{clearInterval(chatPollTimer)}}
+async function chatPoll(){if(!TOKEN)return;try{const r=await fetch('/api/chat?since='+chatSince,{headers:{Authorization:'Bearer '+TOKEN},cache:'no-store'});if(r.ok){const j=await r.json();if(j.messages?.length){j.messages.forEach(chatAdd);chatSince=j.serverTime||Date.now()}}}catch(e){}}
+async function chatSend(){const v=$('#chatInput').value.trim();if(!v||!TOKEN)return;playButtonSfx();S.chatSent=(S.chatSent||0)+1;const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify({text:v})});if(r.ok){const j=await r.json();if(j.message)chatAdd(j.message)}else if(r.status===429)toast('Chat cooldown, slow down');else if(r.status===401)toast('Please log in to chat');$('#chatInput').value='';$('#chatSend').disabled=true}
+$('#chatBtn').onclick=()=>{playButtonSfx();chatOpen=!chatOpen;$('#chatWin').classList.toggle('open',chatOpen);if(chatOpen){chatUnread=0;$('#chatBadge').style.display='none';chatPoll();setTimeout(()=>$('#chatInput').focus(),50);chatPollTimer=setInterval(chatPoll,3000)}else{clearInterval(chatPollTimer)}}
 $('#chatClose').onclick=()=>{playButtonSfx();chatOpen=false;$('#chatWin').classList.remove('open');clearInterval(chatPollTimer)}
 $('#chatInput').addEventListener('input',e=>{$('#chatSend').disabled=!e.target.value.trim()})
 $('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();chatSend()}})
 $('#chatSend').onclick=chatSend;
-// Welcome message
-if(!TOKEN)$('#chatLog').innerHTML='<div class="chatMsg sys"><div class="meta"><span class="name">System</span><span class="time"></span></div><div class="text">'+(OFFLINE_MODE?'🌐 Offline mode: chat is local only (not synced)':'Log in to join the global chat!')+'</div></div>';
-if(OFFLINE_MODE&&TOKEN)$('#chatLog').innerHTML+='<div class="chatMsg sys"><div class="meta"><span class="name">System</span><span class="time"></span></div><div class="text">🌐 Offline mode: messages stay on this device only</div></div>';
+// Welcome message for new players
+if(!TOKEN)$('#chatLog').innerHTML='<div class="chatMsg sys"><div class="meta"><span class="name">System</span><span class="time"></span></div><div class="text">Log in to join the global chat!</div></div>';
 // Accounts, cloud save, main menu, leaderboard
-let TOKEN='',ACCT='',EP='';
-if(OFFLINE_MODE){
- const t=localStorage.getItem('ddt_offline_token')||'';
- if(t){TOKEN=t;ACCT=t.replace('offline_','');pName=ACCT}
-}else{try{TOKEN=localStorage.getItem('ddt_tok')||'';ACCT=localStorage.getItem('ddt_acct')||'';EP=localStorage.getItem('ddt_ep')||''}catch(e){}}
 function setEp(v){EP=String(v);try{localStorage.setItem('ddt_ep',EP)}catch(e){}}
 let CF=0,csTimer=0,csBusy=false,authBusy=false,started=false,pName=ACCT||'Guest',lastName=pName,lbRows=null,pushing=false,lastD=-1,lastE=-1,lastT=0,pp=Promise.resolve();
 const menuEl=$('#menu'),mv=$('#mv'),lv=$('#lv'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+async function api(path,method,body){const h={'Content-Type':'application/json'};if(TOKEN)h.Authorization='Bearer '+TOKEN;
+ try{const r=await fetch(path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store',keepalive:method==='PUT'});let j={};try{j=await r.json()}catch(e){}if(r.status===401&&TOKEN&&path!=='/api/auth')dropToken(j.deleted);return{status:r.status,ok:r.ok,j}}catch(e){return{status:0,ok:false,j:{error:'Network error'}}}}
 function lbGet(){try{const a=JSON.parse(localStorage.getItem('ddt_lb')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function lbSave(){if(!pName||S.cheat)return;let a=lbGet();if(lastName&&lastName!==pName)a=a.filter(x=>x.n!==lastName);lastName=pName;
  let r=a.find(x=>x.n===pName);if(!r){r={n:pName,d:0,e:0};a.push(r)}
@@ -724,33 +682,38 @@ function lbSave(){if(!pName||S.cheat)return;let a=lbGet();if(lastName&&lastName!
  a.sort((x,y)=>y.d-x.d||y.e-x.e);try{localStorage.setItem('ddt_lb',JSON.stringify(a.slice(0,50)))}catch(e){}push()}
 function push(){const d=S.best+S.best2,e=Math.floor(S.earned),now=Date.now();if(!TOKEN||S.cheat||pushing||d<1||(d===lastD&&(e===lastE||now-lastT<30000)))return pp;pushing=true;
  pp=api('/api/scores','POST',{depth:d,earned:e}).then(r=>{if(r.ok){lastD=d;lastE=e;lastT=now}}).finally(()=>{pushing=false});return pp}
-async function lbLoad(){if(OFFLINE_MODE)return;const r=await api('/api/scores','GET');if(r.ok&&Array.isArray(r.j)){lbRows=r.j;if(lv.style.display!=='none')lbRender()}}
-if(!OFFLINE_MODE)setInterval(()=>{if(lv.style.display!=='none')lbLoad()},10000);
+async function lbLoad(){const r=await api('/api/scores','GET');if(r.ok&&Array.isArray(r.j)){lbRows=r.j;if(lv.style.display!=='none')lbRender()}}
+setInterval(()=>{if(lv.style.display!=='none')lbLoad()},10000);
 // cloud save
 function applySave(o){S.money=+o.money||0;S.best=+o.best||0;S.earned=+o.earned||0;S.cheat=o.cheat?1:0;S.best2=+o.best2||0;S.s2=o.s2?1:0;S.drill=Math.min(3,+o.drill||0);{const ns=S.s2&&o.stage==2?2:1;if(ns!==S.stage){S.stage=ns;rebuild()}}for(const k in S.up)S.up[k]=+(o.up&&o.up[k])||0;for(const k in S.wk)S.wk[k]=+(o.wk&&o.wk[k])||0;for(const k in S.mut)S.mut[k]=+(o.mut&&o.mut[k])||0;S.seen=+o.seen||0;msI=MS.filter(v=>S.earned>=v).length;fuel=Math.min(fuel,fmax());catchUp();try{localStorage.setItem('ddt1',JSON.stringify(S))}catch(e){}}
-function dropToken(del){if(!TOKEN)return;TOKEN='';ACCT='';EP='';pName='Guest';if(OFFLINE_MODE){localStorage.removeItem('ddt_offline_token')}else{try{localStorage.removeItem('ddt_tok');localStorage.removeItem('ddt_acct');localStorage.removeItem('ddt_ep')}catch(e){}}if(del){applySave({});toast('Account deleted')}else toast('Logged out');showMenu()}
-async function cloudPush(force){if(OFFLINE_MODE||!TOKEN||csBusy)return;csBusy=true;const r=await api('/api/save','PUT',{save:S,force:force||CF?1:0,ep:EP===''?undefined:EP});CF=0;
+function dropToken(del){if(!TOKEN)return;TOKEN='';ACCT='';EP='';pName='Guest';try{localStorage.removeItem('ddt_tok');localStorage.removeItem('ddt_acct');localStorage.removeItem('ddt_ep')}catch(e){}if(del){applySave({});toast('Your account was deleted by an admin')}else toast('Session expired. Log in again to sync');showMenu()}
+async function cloudPush(force){if(!TOKEN||csBusy)return;csBusy=true;const r=await api('/api/save','PUT',{save:S,force:force||CF?1:0,ep:EP===''?undefined:EP});CF=0;
  if(r.status===409&&r.j.reset){applySave({});setEp(r.j.ep);toast('Your stats were reset by an admin');showMenu()}else if(r.status===409&&r.j.save){applySave(r.j.save);toast('Loaded newer progress from your account')}else if(r.status===401)dropToken();csBusy=false}
-function cloudSoon(){if(OFFLINE_MODE||!TOKEN||csTimer)return;csTimer=setTimeout(()=>{csTimer=0;cloudPush()},15000)}
-addEventListener('visibilitychange',()=>{if(OFFLINE_MODE)return;if(document.hidden&&TOKEN)cloudPush()});
-async function bootSync(){if(OFFLINE_MODE)return;const g=await api('/api/save','GET');if(g.status===401)return;if(!g.ok)return;if(EP!==''&&String(g.j.ep)!==EP){applySave({});setEp(g.j.ep);toast('Your stats were reset by an admin');showMenu();return}if(EP==='')setEp(g.j.ep);const c=g.j.save,ce=c?+c.earned||0:-1;
+function cloudSoon(){if(TOKEN&&!csTimer)csTimer=setTimeout(()=>{csTimer=0;cloudPush()},15000)}
+addEventListener('visibilitychange',()=>{if(document.hidden&&TOKEN)cloudPush()});
+async function bootSync(){const g=await api('/api/save','GET');if(g.status===401)return;if(!g.ok)return;if(EP!==''&&String(g.j.ep)!==EP){applySave({});setEp(g.j.ep);toast('Your stats were reset by an admin');showMenu();return}if(EP==='')setEp(g.j.ep);const c=g.j.save,ce=c?+c.earned||0:-1;
  if(c&&ce>S.earned){applySave(c);showMenu()}else if(S.earned>ce)cloudPush()}
 // auth
 const amsg=t=>{$('#aerr2').textContent=t||''};
 async function authGo(kind){if(authBusy)return;const u=$('#au').value.trim(),p=$('#apass').value;if(!u||!p)return amsg('Enter a username and password');
  authBusy=true;amsg(kind==='signup'?'Creating account...':'Logging in...');const r=await api('/api/auth','POST',{action:kind,username:u,password:p});
- if(!r.ok){authBusy=false;return amsg(r.j.error||'Something went wrong')}
- TOKEN=r.j.token;ACCT=r.j.name;pName=ACCT;
- if(OFFLINE_MODE){localStorage.setItem('ddt_offline_token',TOKEN)}else{try{localStorage.setItem('ddt_tok',TOKEN);localStorage.setItem('ddt_acct',ACCT)}catch(e){}}
+ if(!r.ok){authBusy=false;
+   const msg=r.status===0||r.status===404
+    ?'Account server not found. Deploy this project on Vercel with its /api functions enabled; static hosting cannot create accounts.'
+    :r.status>=500
+     ?'Account server error. Connect Upstash Redis in Vercel and verify its REST URL/token environment variables are set, then redeploy.'
+     :(r.j.error||'Something went wrong');
+   return amsg(msg)}
+ TOKEN=r.j.token;ACCT=r.j.name;pName=ACCT;try{localStorage.setItem('ddt_tok',TOKEN);localStorage.setItem('ddt_acct',ACCT)}catch(e){}
  $('#apass').value='';const g=await api('/api/save','GET'),c=g.ok?g.j.save:null;if(g.ok)setEp(g.j.ep);
- if(c&&(+c.earned||0)>=S.earned){applySave(c);toast('Progress loaded')}else if(!OFFLINE_MODE)await cloudPush(1);
+ if(c&&(+c.earned||0)>=S.earned){applySave(c);toast('Progress loaded from your account')}else await cloudPush(1);
  authBusy=false;amsg('');showMenu()}
-async function logout(){clearInterval(chatPollTimer);chatMsgs=[];chatSince=0;if(!OFFLINE_MODE)await cloudPush();S.money=S.best=S.earned=S.cheat=S.best2=S.s2=S.drill=0;S.stage=1;for(const k in S.up)S.up[k]=0;for(const k in S.wk)S.wk[k]=0;for(const k in S.mut)S.mut[k]=0;S.seen=0;
- if(OFFLINE_MODE){localStorage.removeItem('ddt_offline_token')}else{try{localStorage.removeItem('ddt1');localStorage.removeItem('ddt_tok');localStorage.removeItem('ddt_acct');localStorage.removeItem('ddt_ep')}catch(e){}}TOKEN='';location.reload()}
+async function logout(){clearInterval(chatPollTimer);chatMsgs=[];chatSince=0;await cloudPush();await api('/api/auth','POST',{action:'logout'});S.money=S.best=S.earned=S.cheat=S.best2=S.s2=S.drill=0;S.stage=1;for(const k in S.up)S.up[k]=0;for(const k in S.wk)S.wk[k]=0;for(const k in S.mut)S.mut[k]=0;S.seen=0;
+ try{localStorage.removeItem('ddt1');localStorage.removeItem('ddt_tok');localStorage.removeItem('ddt_acct');localStorage.removeItem('ddt_ep')}catch(e){}TOKEN='';location.reload()}
 // menu
 function showMenu(){inMenu=true;for(const k in held)held[k]=0;const li=!!TOKEN;$('#aform').style.display=li?'none':'flex';$('#awho').style.display=li?'flex':'none';$('#awhot').textContent=ACCT;
  $('#mplay').textContent=started?'\u25B6 Resume':li?'\u25B6 Play':'\u25B6 Play as guest';
- $('#mstat').innerHTML=(S.best+S.best2?`Best depth ${S.best+S.best2}m \u00B7 Earned $${fmt(S.earned)}`:'')+(OFFLINE_MODE?'<br><span style="color:#ffae1a;font-size:14px">\uD83C\uDF10 Offline Mode</span>':'');lv.style.display='none';mv.style.display='flex';menuEl.classList.remove('hide')}
+ $('#mstat').textContent=S.best+S.best2?`Best depth ${S.best+S.best2}m \u00B7 Earned $${fmt(S.earned)}`:'';lv.style.display='none';mv.style.display='flex';menuEl.classList.remove('hide')}
 function play(){pName=ACCT||'Guest';lbSave();menuEl.classList.add('hide');inMenu=false;audio();if(!started){started=true;toast('Dig down with arrows / WASD or the pad!')}}
 function showLB(){lbSave();lbRender();pp.then(lbLoad);mv.style.display='none';lv.style.display='flex'}
 function lbRender(){lv.firstElementChild.textContent=lbRows?'\u{1F30D} Global Top 10':'\u{1F3C6} This Device';const a=(lbRows||lbGet()).slice(0,10);
@@ -770,7 +733,7 @@ function msCheck(){if(msI<MS.length&&S.earned>=MS[msI]){const v=MS[msI++];if(v>=
 function catchUp(){const t=+S.seen;if(!t)return;const gap=Math.min(BAL.offCap,Math.max(0,(Date.now()-t)/1000));S.seen=Date.now();if(gap<120)return;const g=Math.floor(inc()*gap*BAL.offEff);if(g<=0)return;S.money+=g;S.earned+=g;S.offlineEarned=(S.offlineEarned||0)+g;
  setTimeout(()=>showPop('\u{1F477} Welcome back!','Your crew kept working while you were away: +$'+fmt(g)+' ('+(gap>=3600?(gap/3600).toFixed(1)+' h':Math.round(gap/60)+' min')+' at 50% pay, 12 h max).'),500)}
 let hidAt=0;
-addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();save()}else if(hidAt){const gap=Math.min(BAL.offCap,(Date.now()-hidAt)/1000);hidAt=0;S.seen=Date.now();if(gap>=30){const g=Math.floor(inc()*gap*BAL.offEff);if(g>0){S.money+=g;S.earned+=g;S.offlineEarned=(S.offlineEarned||0)+g;toast('\u{1F477} Crew earned $'+fmt(g)+' while the tab was hidden')}}if(!OFFLINE_MODE)cfgPoll()}});
+addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();save()}else if(hidAt){const gap=Math.min(BAL.offCap,(Date.now()-hidAt)/1000);hidAt=0;S.seen=Date.now();if(gap>=30){const g=Math.floor(inc()*gap*BAL.offEff);if(g>0){S.money+=g;S.earned+=g;S.offlineEarned=(S.offlineEarned||0)+g;toast('\u{1F477} Crew earned $'+fmt(g)+' while the tab was hidden')}}cfgPoll()}});
 let ANN=null,annHide='',annSeen='',giftSeen='',claiming=false;const evEnd={luck:0,mut:0,inc:0};
 try{annHide=localStorage.getItem('ddt_annh')||'';annSeen=localStorage.getItem('ddt_anns')||'';giftSeen=localStorage.getItem('ddt_gift')||''}catch(e){}
 const cd=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -780,7 +743,7 @@ function evRender(){const now=Date.now();for(const k of['luck','mut','inc'])if(e
  if(!showA&&!ch){el.style.display='none';document.body.classList.remove('hasann');return}
  el.style.display='flex';el.className='ch '+(showA?ANN.kind:'info');$('#annt').textContent=showA?'\u{1F4E2} '+ANN.text:'';$('#annt').style.display=showA?'':'none';$('#evs').textContent=ch;$('#evs').style.display=ch?'block':'none';$('#annx').style.display=showA?'':'none';document.body.classList.add('hasann')}
 $('#annx').onclick=()=>{if(ANN){annHide=ANN.id;try{localStorage.setItem('ddt_annh',annHide)}catch(e){}}evRender()};
-if(!OFFLINE_MODE)setInterval(evRender,1000);
+setInterval(evRender,1000);
 function cfgApply(j){const now=Date.now(),o=[CFG.luck,CFG.mut,CFG.inc];
  CFG.luck=+j.luck||1;CFG.mut=+j.mut||1;CFG.inc=+j.inc||1;evEnd.luck=j.lr?now+j.lr*1000:0;evEnd.mut=j.mr?now+j.mr*1000:0;evEnd.inc=j.ir?now+j.ir*1000:0;
  if(CFG.luck>o[0]||CFG.mut>o[1])mutRefresh();
@@ -791,8 +754,8 @@ function cfgApply(j){const now=Date.now(),o=[CFG.luck,CFG.mut,CFG.inc];
  evRender()}
 async function claimGift(g){if(claiming)return;claiming=true;const r=await api('/api/config','POST',{action:'claim',id:g.id});claiming=false;if(!r.ok)return;giftSeen=g.id;try{localStorage.setItem('ddt_gift',g.id)}catch(e){}
  if(r.j.amount>0){S.money+=r.j.amount;save();showPop('\u{1F381} FREE MONEY','You received $'+fmt(r.j.amount)+(r.j.note?' \u2014 '+r.j.note:'')+'!','event');playMoneySfx()}}
-async function cfgPoll(){if(OFFLINE_MODE)return;const r=await api('/api/config','GET');if(r.ok&&r.j&&r.j.v===1)cfgApply(r.j)}
-if(!OFFLINE_MODE)setInterval(cfgPoll,10000);
+async function cfgPoll(){const r=await api('/api/config','GET');if(r.ok&&r.j&&r.j.v===1)cfgApply(r.j)}
+setInterval(cfgPoll,10000);
 
 // Admin panel (Alt+T). Client-side only: a convenience for playing around, not real security.
 const AH="8b53f43dad6e3e91d8c7c65eac0262ba662278670d53b0eb227acd3a1c93ba37";let admOK=false,rsArm=false;

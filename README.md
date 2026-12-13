@@ -9,6 +9,8 @@ Files: `index.html` (the game), `api/auth.js` (sign up / log in / log out), `api
    Vercel adds the env vars (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) automatically.
 4. Redeploy once so the functions pick up the env vars.
 
+**Important:** this is not a static-only website. Sign-up, login, cloud saves, the leaderboard and global chat require the Vercel `/api` functions and a connected Upstash Redis database. GitHub Pages or another static host can serve the game page, but cannot create accounts. After deployment, open `/api/config` on your site; it should return JSON. If it does not, fix the Vercel deployment or Redis connection before testing account creation.
+
 Accounts: username (3-12 letters/numbers/_) + password (6+). Passwords are hashed with scrypt and salted;
 sessions are random tokens that last 30 days. Progress syncs to the cloud every ~15 s and when the tab is hidden.
 The newest progress (highest lifetime earnings) wins, so an older device can never overwrite a newer one.
