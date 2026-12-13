@@ -95,18 +95,36 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 #menu #alogin,#menu #asign{font-size:20px;padding:10px 6px}
 @media (max-height:520px){#dp{transform:scale(.8);transform-origin:left bottom;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}}
 #aslist{width:100%;max-height:42vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;touch-action:pan-y}#aslist .lr{font-size:15px;padding:6px 8px;gap:6px}#aslist .buy{font-size:12px;padding:5px 7px;min-width:0}#asmsg{color:#fff;font-size:14px;text-align:center;text-shadow:0 2px 0 #1b2350;min-height:18px}
+
+/* v4: goal bar, live events, popups */
+.bar.g i{background:linear-gradient(#ff9ce6,#a56bff)}
+body.hasann #bars,body.hasann #mk{top:calc(env(safe-area-inset-top,0px) + 138px)}
+#ann{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 66px);width:min(94vw,560px);box-sizing:border-box;z-index:35;display:none;align-items:center;gap:8px;padding:5px 10px;font-size:14px;line-height:1.15;text-align:center}
+#ann #annm{flex:1;min-width:0}#annt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+#evs{display:block;font-size:13px;color:#7440ff;margin-top:1px}
+#annx{flex:none;font:inherit;border:2px solid #1b2350;border-radius:10px;background:#fff;color:#1b2350;width:28px;height:28px;padding:0;cursor:pointer}
+#ann.event{background:linear-gradient(#fff6b0,#ffc93d)}#ann.warn{background:linear-gradient(#ffd0d0,#ff6b6b)}#ann.info{background:linear-gradient(#fff,#d7e2ff)}
+#pop{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(15,10,50,.6);padding:16px}
+#pop.on{display:flex}
+#pop .pc{width:min(420px,100%);box-sizing:border-box;padding:18px 20px 20px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+#pph{font-size:28px;line-height:1.1;background:linear-gradient(#ff7ac8,#ff2f94);color:#fff;text-shadow:0 3px 0 #1b2350;border:3px solid #1b2350;border-radius:14px;padding:6px 18px;box-shadow:0 4px 0 #1b2350}
+#pop.event #pph{background:linear-gradient(#ffe45c,#ff9f1a)}#pop.warn #pph{background:linear-gradient(#ff8a8a,#e02f2f)}
+#ppt{font-size:20px;line-height:1.25;word-break:break-word;max-height:40vh;overflow:auto;touch-action:pan-y}
+#pop .buy{min-width:140px;font-size:20px}
 </style></head><body>
 <canvas id="c"></canvas>
 <button id="musicToggle" type="button" title="Turn background music off" aria-label="Turn background music off" aria-pressed="true">♫</button>
 <button id="menuBtn" type="button" title="Menu" aria-label="Menu">&#9776;</button>
 <div id="hud"><div class="ch pill" id="money">$0<small id="inc"></small></div><div class="ch pill">⬇ <span id="depth">0</span>m<small id="stg"></small></div></div>
-<div id="bars"><div class="ch bar"><i id="cb"></i><span id="ct"></span></div><div class="ch bar f"><i id="fb"></i><span id="ft"></span></div></div>
+<div id="bars"><div class="ch bar"><i id="cb"></i><span id="ct"></span></div><div class="ch bar f"><i id="fb"></i><span id="ft"></span></div><div class="ch bar g"><i id="gb"></i><span id="gt"></span></div></div>
 <div id="mk"><div class="ch mc" id="mc"><img class="si" id="ic1"><span></span></div><div class="ch mc o" id="mo"><img class="si" id="ic2"><span></span></div></div>
 <div id="dp"><button d="u">▲</button><button d="l">◀</button><button d="r">▶</button><button d="d">▼</button></div>
 <div id="toast" class="ch"></div>
-<div id="bar" class="ch"><button class="seg" data-a="home"><em>🏠</em>Home</button><button class="seg on" data-a="up"><em>⚙️</em>Upgrades</button><button class="seg" data-a="wk"><em>👷</em>Crew</button><button class="seg" id="bshop" data-a="shop" style="display:none"><em>🛠️</em>Shop</button><button class="seg" data-a="st"><em>🔥</em>Stage 2</button></div>
+<div id="ann" class="ch"><div id="annm"><div id="annt"></div><span id="evs"></span></div><button id="annx" type="button" aria-label="Dismiss">&#10005;</button></div>
+<div id="pop"><div class="ch pc"><div id="pph"></div><div id="ppt"></div><button class="buy" id="ppok" type="button">OK</button></div></div>
+<div id="bar" class="ch"><button class="seg" data-a="home"><em>🏠</em>Home</button><button class="seg on" data-a="up"><em>⚙️</em>Upgrades</button><button class="seg" data-a="wk"><em>👷</em>Crew</button><button class="seg" id="bshop" data-a="shop" style="display:none"><em>🛠️</em>Shop</button><button class="seg" data-a="mut"><em>🧬</em>Genes</button><button class="seg" data-a="st"><em>🔥</em>Stage 2</button></div>
 <div id="pn"><div id="ttl"></div><div id="list"></div>
-<div class="ch" style="display:flex;overflow:hidden"><button class="seg" id="tu"><em>⚙️</em>Upgrades</button><button class="seg" id="tw"><em>👷</em>Crew</button><button class="seg" id="tshop" style="display:none"><em>🛠️</em>Shop</button><button class="seg" id="tst"><em>🔥</em>Stage 2</button><button class="seg go" id="rs"><em>▶</em>Resume</button></div></div>
+<div class="ch" style="display:flex;overflow:hidden"><button class="seg" id="tu"><em>⚙️</em>Upgrades</button><button class="seg" id="tw"><em>👷</em>Crew</button><button class="seg" id="tshop" style="display:none"><em>🛠️</em>Shop</button><button class="seg" id="tmut"><em>🧬</em>Genes</button><button class="seg" id="tst"><em>🔥</em>Stage 2</button><button class="seg go" id="rs"><em>▶</em>Resume</button></div></div>
 <div id="menu"><div class="v" id="mv"><div id="mt">&#9935;&#65039; Deep Drill<br>Tycoon</div>
 <div id="aform" class="v"><input id="au" maxlength="12" placeholder="Username" autocomplete="username" autocapitalize="off" spellcheck="false"><input id="apass" type="password" maxlength="64" placeholder="Password" autocomplete="current-password">
 <div style="display:flex;gap:10px;width:100%"><button class="buy" id="alogin" style="flex:1">Log in</button><button class="buy" id="asign" style="flex:1">Sign up</button></div><div id="aerr2"></div></div>
@@ -118,28 +136,45 @@ const $=s=>document.querySelector(s),cv=$('#c'),ctx=cv.getContext('2d');
 const W=13;let H=170,T=56,vw,vh;
 function rs(){const d=Math.min(devicePixelRatio||1,2);vw=innerWidth;vh=innerHeight;cv.width=vw*d;cv.height=vh*d;ctx.setTransform(d,0,0,d,0,0);T=vw>=1000?64:48}
 addEventListener('resize',rs);rs();
-let S={money:0,best:0,earned:0,cheat:0,best2:0,s2:0,stage:1,drill:0,up:{power:0,speed:0,cargo:0,fuel:0,value:0,eco:0,lucky:0,beacon:0,train:0,shield:0},wk:{rough:0,driller:0,eng:0,baron:0,geo:0,fore:0,diver:0,tycoon:0}};
-try{const s=JSON.parse(localStorage.getItem('ddt1')||'null');if(s){S.money=s.money||0;Object.assign(S.up,s.up);Object.assign(S.wk,s.wk);S.best=s.best||0;S.earned=s.earned||s.money||0;S.cheat=s.cheat||0;S.best2=s.best2||0;S.s2=s.s2?1:0;S.stage=S.s2&&s.stage==2?2:1;S.drill=Math.min(3,s.drill||0)}}catch(e){}
-const save=()=>{try{localStorage.setItem('ddt1',JSON.stringify(S))}catch(e){}lbSave();cloudSoon()};setInterval(save,4000);
+let S={money:0,best:0,earned:0,cheat:0,best2:0,s2:0,stage:1,drill:0,up:{power:0,speed:0,cargo:0,fuel:0,value:0,eco:0,lucky:0,beacon:0,train:0,shield:0,catalyst:0,splice:0},wk:{rough:0,driller:0,eng:0,baron:0,geo:0,fore:0,diver:0,tycoon:0},mut:{shiny:0,radio:0,crystal:0,molten:0,cosmic:0,void:0,rainbow:0},seen:0};
+try{const s=JSON.parse(localStorage.getItem('ddt1')||'null');if(s){S.money=s.money||0;Object.assign(S.up,s.up);Object.assign(S.wk,s.wk);Object.assign(S.mut,s.mut);S.seen=+s.seen||0;S.best=s.best||0;S.earned=s.earned||s.money||0;S.cheat=s.cheat||0;S.best2=s.best2||0;S.s2=s.s2?1:0;S.stage=S.s2&&s.stage==2?2:1;S.drill=Math.min(3,s.drill||0)}}catch(e){}
+const save=()=>{S.seen=Date.now();try{localStorage.setItem('ddt1',JSON.stringify(S))}catch(e){}lbSave();cloudSoon()};setInterval(save,4000);
+/*BAL-START*/
+// ===== BALANCE (v4 "hard mode"). Everything that sets the pace of the game lives in this block. =====
+const BAL={sell:.4,crew:.05,cost:3,ccost:1,hard:1.5,fuel:1.3,gate:6e6,mutBase:.04,offEff:.5,offCap:43200,goal:1e9};
+const CFG={luck:1,mut:1,inc:1}; // live global boosts, set by the admin through /api/config
 const MAXL=15;
-const UP=[{k:'power',n:'Drill Power',i:'⛏️',d:'Dig through ground faster',b:50,g:1.85},{k:'speed',n:'Engine Speed',i:'🚀',d:'Move around faster',b:60,g:1.85},{k:'cargo',n:'Cargo Hold',i:'📦',d:'+10 cargo capacity',b:80,g:1.75},{k:'fuel',n:'Fuel Tank',i:'⛽',d:'+18 seconds of fuel',b:70,g:1.75},{k:'value',n:'Refinery Deal',i:'💰',d:'+12% sell price',b:150,g:2.05},{k:'eco',n:'Eco Engine',i:'🌿',d:'-4% fuel use per level',b:400,g:1.9,m:10},{k:'lucky',n:'Lucky Strike',i:'🍀',d:'+2% chance to double an ore',b:2500,g:2.1,m:10},{k:'beacon',n:'Rescue Beacon',i:'🛟',d:'Keep +10% of your cargo if you run out of fuel',b:1200,g:2.2,m:5},{k:'train',n:'Crew Training',i:'🎓',d:'+4% crew income per level',b:8000,g:2.3,m:10},{k:'shield',n:'Heat Shield',i:'🛡️',d:'-5% magma burn damage (Stage 2)',b:250000,g:1.8,m:10,s:2}];
+const UP=[{k:'power',n:'Drill Power',i:'⛏️',d:'Dig through ground faster',b:50,g:1.85},{k:'speed',n:'Engine Speed',i:'🚀',d:'Move around faster',b:60,g:1.85},{k:'cargo',n:'Cargo Hold',i:'📦',d:'+10 cargo capacity',b:80,g:1.75},{k:'fuel',n:'Fuel Tank',i:'⛽',d:'+18 seconds of fuel',b:70,g:1.75},{k:'value',n:'Refinery Deal',i:'💰',d:'+12% sell price',b:150,g:2.05},{k:'eco',n:'Eco Engine',i:'🌿',d:'-4% fuel use per level',b:400,g:1.9,m:10},{k:'lucky',n:'Lucky Strike',i:'🍀',d:'+2% chance to double an ore',b:2500,g:2.1,m:10},{k:'beacon',n:'Rescue Beacon',i:'🛟',d:'Keep +10% of your cargo if you run out of fuel',b:1200,g:2.2,m:5},{k:'train',n:'Crew Training',i:'🎓',d:'+4% crew income per level',b:8000,g:2.3,m:10},{k:'catalyst',n:'Mutation Catalyst',i:'🧪',d:'+15% chance that an ore is mutated',b:20000,g:2.2,m:10},{k:'splice',n:'Gene Splicer',i:'🧬',d:'+10% value of mutated ores',b:45000,g:2.3,m:10},{k:'shield',n:'Heat Shield',i:'🛡️',d:'-5% magma burn damage (Stage 2)',b:250000,g:1.8,m:10,s:2}];
 const WK=[{k:'rough',n:'Roughneck',i:'👷',r:.8,b:100},{k:'driller',n:'Driller',i:'🧑‍🏭',r:5,b:700},{k:'eng',n:'Engineer',i:'🧑‍🔧',r:30,b:4500},{k:'baron',n:'Oil Baron',i:'🤵',r:150,b:30000},{k:'geo',n:'Geologist',r:250,b:150000,s:2},{k:'fore',n:'Foreman',r:1200,b:900000,s:2},{k:'diver',n:'Magma Diver',r:6000,b:5500000,s:2},{k:'tycoon',n:'Mine Tycoon',r:30000,b:35000000,s:2}];
-const cg=w=>w.s==2?1.5:1.3; // crew cost growth per hire (was 1.15, which let income snowball)
-const DRILL=[{n:'Iron Bore',p:1,c:0,d:'Your trusty starter drill'},{n:'Titanium Drill',p:1.8,c:750000,d:'1.8x dig speed'},{n:'Diamond-Tip Drill',p:3,c:4e6,d:'3x dig speed'},{n:'Plasma Drill',p:5,c:2e7,d:'5x dig speed + magma shield (half burn damage)'}];
-const power=()=>(1+S.up.power*.6)*DRILL[S.drill].p,speed=()=>1+S.up.speed*.25,cap=()=>12+S.up.cargo*10,fmax=()=>40+S.up.fuel*18,mult=()=>1+S.up.value*.12;
-const inc=()=>WK.reduce((a,w)=>a+w.r*S.wk[w.k],0)*mult()*(1+S.up.train*.04);
-const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':Math.floor(n)+'';
+const cg=w=>w.s==2?1.9:1.55; // crew cost growth per hire
+const DRILL=[{n:'Iron Bore',p:1,c:0,d:'Your trusty starter drill'},{n:'Titanium Drill',p:1.8,c:2.5e6,d:'1.8x dig speed'},{n:'Diamond-Tip Drill',p:3,c:2e7,d:'3x dig speed'},{n:'Plasma Drill',p:5,c:1.2e8,d:'5x dig speed + magma shield (half burn damage)'}];
+const ucost=(u,l)=>Math.round(u.b*BAL.cost*Math.pow(u.g,l)),wcost=(w,n)=>Math.round(w.b*BAL.ccost*Math.pow(cg(w),n));
+const power=()=>(1+S.up.power*.6)*DRILL[S.drill].p,speed=()=>1+S.up.speed*.25,cap=()=>12+S.up.cargo*10,fmax=()=>40+S.up.fuel*18,mult=()=>1+S.up.value*.1;
+const inc=()=>WK.reduce((a,w)=>a+w.r*S.wk[w.k],0)*BAL.crew*mult()*(1+S.up.train*.04)*CFG.inc;
+const HARDT=[0,1,1.6,2.2,5,2.6,3.4,99,3.8,6.5];
+const hardOf=(t,y)=>HARDT[t]*1.25*BAL.hard*(1+y*(S.stage==2?.006:.014));
+const fuelRate=d=>(d?2:1)*(1-S.up.eco*.04)*BAL.fuel;
+const mk={coal:{m:1,up:1},oil:{m:1,up:1},t:12},price={coal:12,oil:40};
+const ov=k=>BAL.sell*({coal:price.coal*mk.coal.m,oil:price.oil*mk.oil.m,gold:S.stage==2?260:95,gem:300,silver:150,diamond:2400})[k]; // base value of one ore
+// Mutations: some ore blocks glow. A mutated ore sells for (mutation x) times more.
+const MUT=[{k:'shiny',n:'Shiny',m:2,w:50,c:'#ffe45c',i:'✨'},{k:'radio',n:'Radioactive',m:3.5,w:30,c:'#7dff3a',i:'☢️'},{k:'crystal',n:'Crystalline',m:6,w:14,c:'#6ff0ff',i:'🔷'},{k:'molten',n:'Molten',m:10,w:7,c:'#ff7a1a',i:'🌋'},{k:'cosmic',n:'Cosmic',m:25,w:2.5,c:'#b06bff',i:'🌌'},{k:'void',n:'Void',m:60,w:.6,c:'#ff3fd0',i:'🕳️'},{k:'rainbow',n:'Rainbow',m:150,w:.12,c:'#ffffff',i:'🌈'}];
+const mutP=()=>Math.min(.6,BAL.mutBase*(1+S.up.catalyst*.15)*CFG.luck); // chance that an ore block is mutated
+const mutVal=()=>CFG.mut*(1+S.up.splice*.1); // multiplies every mutation's payout
+const mutW=i=>MUT[i].w*(1+(CFG.luck-1)*i*.08); // luck pushes rolls toward rarer mutations
+function mutPick(){let tot=0;for(let i=0;i<MUT.length;i++)tot+=mutW(i);let r=Math.random()*tot;for(let i=0;i<MUT.length;i++){if((r-=mutW(i))<0)return i}return 0}
+/*BAL-END*/
+const fx=n=>n>=100?Math.round(n)+'':n>=10?n.toFixed(1).replace(/\.0$/,''):n.toFixed(2).replace(/\.?0+$/,'');
+const fmt=n=>n>=1e12?(n/1e12).toFixed(1)+'T':n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':Math.floor(n)+'';
 // world
-let G=new Uint8Array(W*H);
-function gen(){H=S.stage==2?335:170;G=new Uint8Array(W*H);if(S.stage==2)return gen2();for(let y=1;y<H;y++)for(let x=0;x<W;x++){const r=Math.random();let t=1;if(r<Math.min(.03+y*.0012,.2))t=4;else if(y>=9&&Math.random()<.05)t=3;else if(y>=60&&Math.random()<.035)t=6;else if(y>=30&&Math.random()<.04)t=5;else if(y>=2&&r>.92)t=2;G[y*W+x]=t}
+let G=new Uint8Array(W*H),M=new Uint8Array(W*H),CB={v:0,n:0},mutLast=0;const MT={2:1,3:1,5:1,6:1,8:1,9:1};
+function gen(){H=S.stage==2?335:170;G=new Uint8Array(W*H);M=new Uint8Array(W*H);if(S.stage==2)return gen2();for(let y=1;y<H;y++)for(let x=0;x<W;x++){const r=Math.random();let t=1;if(r<Math.min(.03+y*.0012,.2))t=4;else if(y>=9&&Math.random()<.05)t=3;else if(y>=60&&Math.random()<.035)t=6;else if(y>=30&&Math.random()<.04)t=5;else if(y>=2&&r>.92)t=2;G[y*W+x]=t}
 for(let p=0;p<2;p++)for(let y=1;y<H;y++)for(let x=0;x<W;x++){const t=G[y*W+x];if((t==2||t==3||t>4)&&Math.random()<.45){const nx=x+(Math.random()<.5?1:-1),ny=y+(Math.random()<.5?1:0);if(nx>=0&&nx<W&&ny<H&&G[ny*W+nx]==1)G[ny*W+nx]=t}}}
 // Stage 2: 1000 m, silver / gold / rare diamonds (8,5,9) and magma vents (7)
 function gen2(){for(let y=1;y<H;y++)for(let x=0;x<W;x++){const r=Math.random(),d=y/H;let t=1;
- if(y>=7&&Math.random()<.025+d*.045)t=7;else if(r<.2+d*.1)t=4;else if(Math.random()<.07)t=8;else if(y>=8&&Math.random()<.045)t=5;else if(y>=60&&Math.random()<.004+d*.008)t=9;G[y*W+x]=t}
+ if(y>=7&&Math.random()<.035+d*.06)t=7;else if(r<.2+d*.1)t=4;else if(Math.random()<.07)t=8;else if(y>=8&&Math.random()<.045)t=5;else if(y>=60&&Math.random()<.004+d*.008)t=9;G[y*W+x]=t}
  for(let p=0;p<2;p++)for(let y=1;y<H;y++)for(let x=0;x<W;x++){const t=G[y*W+x];if((t==8||t==5)&&Math.random()<.4){const nx=x+(Math.random()<.5?1:-1),ny=y+(Math.random()<.5?1:0);if(nx>=0&&nx<W&&ny<H&&G[ny*W+nx]==1)G[ny*W+nx]=t}}}
 gen();
 const P={x:6,y:0,ang:Math.PI/2,mv:null,dig:null,rise:false},C={coal:0,oil:0,gold:0,gem:0,silver:0,diamond:0};let fuel=fmax(),time=0,open=false,pt=0,pw=0,barS=-1;
-const mk={coal:{m:1,up:1},oil:{m:1,up:1},t:12},price={coal:12,oil:40};
 const cw=()=>C.coal+C.oil*2+C.gold*2+C.gem*3+C.silver*2+C.diamond*3;
 const STG=[{n:'Topsoil',y:1},{n:'Clay Caverns',y:30,bg:'#2e140c',c:'#b5562a'},{n:'Crystal Depths',y:60,bg:'#140c33',c:'#6f5cc0'},{n:'Magma Core',y:100,bg:'#240808',c:'#c0402a'},{n:'The Abyss',y:135,bg:'#03111a',c:'#1d6a7a'}];
 const STG2=[{n:'Basalt Depths',y:1,bg:'#1b0e16',c:'#8a4a5a'},{n:'Ember Vaults',y:110,bg:'#240c0a',c:'#d0502a'},{n:'Mantle Core',y:220,bg:'#2a0a14',c:'#ff3a2a'}];let STGc=S.stage==2?STG2:STG;
@@ -174,29 +209,29 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 function pop(x,y,txt,c='#fff'){pops.push({x,y,txt,c,l:1.2})}
 function burst(x,y,c,n=8,big){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*(big?380:260),vy:-Math.random()*(big?300:220),l:.5+Math.random()*.4,c,s:big?5+Math.random()*7:5,r:Math.random()*6,vr:(Math.random()-.5)*14});
  if(big){for(let i=0;i<5;i++)parts.push({x,y,vx:(Math.random()-.5)*90,vy:-Math.random()*60,l:.45,c:'rgba(255,255,255,.7)',s:10,puff:1,r:0,vr:0});shake=.18}}
-function sell(){let g=0;if(C.coal)g+=C.coal*price.coal*mk.coal.m*mult();if(C.oil)g+=C.oil*price.oil*mk.oil.m*mult();g+=(C.gold*(S.stage==2?260:95)+C.gem*300+C.silver*150+C.diamond*2400)*mult();g=Math.round(g);
- if(g>0){S.money+=g;S.earned+=g;pop((P.x+.5)*T,T*.2,'+$'+fmt(g),'#ffe35a');toast('Sold cargo for $'+fmt(g));playMoneySfx()}
- C.coal=C.oil=C.gold=C.gem=C.silver=C.diamond=0;fuel=fmax();save()}
+function sell(){let g=0;for(const k of['coal','oil','gold','gem','silver','diamond'])g+=C[k]*ov(k);g=Math.round((g+CB.v)*mult());
+ if(g>0){S.money+=g;S.earned+=g;pop((P.x+.5)*T,T*.2,'+$'+fmt(g),'#ffe35a');toast('Sold cargo for $'+fmt(g)+(CB.n?' \u{1F9EC}'+CB.n+' mutated!':''));playMoneySfx()}
+ C.coal=C.oil=C.gold=C.gem=C.silver=C.diamond=0;CB.v=0;CB.n=0;fuel=fmax();save()}
 const ventPh=(x,y)=>{const c=(time+((x*7+y*13)%9)*.45)%4;return c<2.7?0:c<3.4?1:c<3.8?2:0};
-function burn(){P.hurt=1.4;const f=fmax()*.25*(S.drill>=3?.5:1)*(1-S.up.shield*.05);if(!ADM.fuel)fuel-=f;shake=.3;burst((P.x+.5)*T,(P.y+.5)*T,'#ff7a1a',14,1);toast('🔥 Magma burn! -'+Math.round(f/fmax()*100)+'% fuel');beep(120,.2,'sawtooth',.06)}
-function rebuild(){gen();STGc=S.stage==2?STG2:STG;curStg=0;P.x=6;P.y=0;P.mv=null;P.dig=null;P.rise=false;P.hurt=0;C.coal=C.oil=C.gold=C.gem=C.silver=C.diamond=0;fuel=fmax()}
+function burn(){P.hurt=1.4;const f=fmax()*.3*(S.drill>=3?.5:1)*(1-S.up.shield*.05);if(!ADM.fuel)fuel-=f;shake=.3;burst((P.x+.5)*T,(P.y+.5)*T,'#ff7a1a',14,1);toast('🔥 Magma burn! -'+Math.round(f/fmax()*100)+'% fuel');beep(120,.2,'sawtooth',.06)}
+function rebuild(){gen();STGc=S.stage==2?STG2:STG;curStg=0;P.x=6;P.y=0;P.mv=null;P.dig=null;P.rise=false;P.hurt=0;C.coal=C.oil=C.gold=C.gem=C.silver=C.diamond=0;CB.v=0;CB.n=0;mutReset();fuel=fmax()}
 function switchStage(n,force){if(!force&&(P.y>.01||P.rise)){toast('Return to the surface first (press H)');return}
  S.stage=n;rebuild();toast(n==2?'🔥 Welcome to Stage 2: Magma Mantle':'Back to Stage 1');save();closeP()}
 function arrive(){sell()}
-function rescue(){const kp=S.up.beacon*.1;toast(kp?'⛽ Out of fuel! Beacon saved '+Math.round(kp*100)+'% of your cargo':'⛽ Out of fuel! Cargo lost');for(const k in C)C[k]=Math.floor(C[k]*kp);P.mv=null;P.dig=null;P.x=Math.round(P.x);P.rise=true;fuel=fmax()*.3}
+function rescue(){const kp=S.up.beacon*.1;toast(kp?'⛽ Out of fuel! Beacon saved '+Math.round(kp*100)+'% of your cargo':'⛽ Out of fuel! Cargo lost');for(const k in C)C[k]=Math.floor(C[k]*kp);CB.v*=kp;CB.n=Math.floor(CB.n*kp);P.mv=null;P.dig=null;P.x=Math.round(P.x);P.rise=true;fuel=fmax()*.3}
 function home(){if(P.y<=0||P.rise)return;P.mv=null;P.dig=null;P.x=Math.round(P.x);P.y=Math.round(P.y);P.rise=true;audio()}
 const stepT=()=>.15/speed();
 function upd(dt){
  time+=dt;mk.t-=dt;shake=Math.max(0,shake-dt);
- if(mk.t<=0){mk.t=12;for(const k of['coal','oil']){const o=mk[k].m;mk[k].m=Math.max(.6,Math.min(1.7,o+(Math.random()-.5)*.5));mk[k].up=mk[k].m>=o}}
- S.money+=inc()*dt;S.earned+=inc()*dt;{const dm=Math.round(P.y*3);if(S.stage==2){if(dm>S.best2)S.best2=dm}else if(dm>S.best)S.best=dm;const s2=stg(Math.round(P.y));if(s2!==curStg){if(s2>curStg)toast('\u2B07 Entering '+STGc[s2].n+'!');curStg=s2}}
+ if(mk.t<=0){mk.t=12;for(const k of['coal','oil']){const o=mk[k].m;mk[k].m=Math.max(.45,Math.min(1.5,o+(Math.random()-.5)*.5));mk[k].up=mk[k].m>=o}}
+ S.money+=inc()*dt;S.earned+=inc()*dt;msCheck();{const dm=Math.round(P.y*3);if(S.stage==2){if(dm>S.best2)S.best2=dm}else if(dm>S.best)S.best=dm;const s2=stg(Math.round(P.y));if(s2!==curStg){if(s2>curStg)toast('\u2B07 Entering '+STGc[s2].n+'!');curStg=s2}}
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.vy+=(p.puff?-20:700)*dt;p.r+=p.vr*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if((p.l-=dt)<=0)parts.splice(i,1)}
  for(let i=pops.length-1;i>=0;i--){pops[i].y-=40*dt;if((pops[i].l-=dt)<=0)pops.splice(i,1)}
  if(open||inMenu||admOpen)return;
  if(S.stage==2){P.hurt=Math.max(0,(P.hurt||0)-dt);const py=Math.round(P.y);let warn=false;
   for(let y=Math.max(1,py-3);y<=Math.min(H-1,py+3);y++)for(let x=0;x<W;x++)if(G[y*W+x]==7){const ph=ventPh(x,y);if(ph==1)warn=true;else if(ph==2&&!P.hurt&&Math.hypot(P.x-x,P.y-y)<1.6)burn()}
   if(warn&&time-pw>.5){pw=time;beep(170,.09,'sawtooth',.03)}}
- if(P.y>0&&!P.rise){if(!ADM.fuel)fuel-=dt*(P.dig?2:1)*(1-S.up.eco*.04);if(fuel<=0)rescue()}
+ if(P.y>0&&!P.rise){if(!ADM.fuel)fuel-=dt*fuelRate(P.dig);if(fuel<=0)rescue()}
  if(P.rise){P.y-=16*dt;if(P.y<=0){P.y=0;P.rise=false;arrive()}return}
  if(P.mv){const m=P.mv;m.t+=dt/stepT();const t=Math.min(1,m.t);P.x=m.x0+(m.x1-m.x0)*t;P.y=m.y0+(m.y1-m.y0)*t;if(t>=1){P.x=m.x1;P.y=m.y1;P.mv=null;if(P.y==0)arrive()}return}
  let dx=0,dy=0;if(held.d)dy=1;else if(held.u)dy=-1;else if(held.l)dx=-1;else if(held.r)dx=1;
@@ -209,15 +244,23 @@ function upd(dt){
  const wg=t==3?2:t==2?1:t==5?2:t==6?3:t==8?2:t==9?3:0;
  if(wg&&cw()+wg>cap()){if(time-pt>1.5){toast('📦 Cargo full! Head home to sell');pt=time}P.dig=null;return}
  if(!P.dig||P.dig.tx!=tx||P.dig.ty!=ty)P.dig={tx,ty,p:0};
- const hard=[0,1,1.6,2.2,5,2.6,3.4,99,3.8,6.5][t]*1.25*(1+ty*(S.stage==2?.006:.014));P.dig.p+=ADM.fast?1:dt*power()/(hard*.3);
+ const hard=hardOf(t,ty);P.dig.p+=ADM.fast?1:dt*power()/(hard*.3);
  if(Math.random()<dt*20)burst((tx+.5)*T,(ty+.5)*T,col(tx,ty,t),2);
- if(P.dig.p>=1){G[ty*W+tx]=0;P.dig=null;burst((tx+.5)*T,(ty+.5)*T,col(tx,ty,t),14,1);playBlockSfx();
+ if(P.dig.p>=1){G[ty*W+tx]=0;const mi=M[ty*W+tx];M[ty*W+tx]=0;P.dig=null;burst((tx+.5)*T,(ty+.5)*T,col(tx,ty,t),14,1);playBlockSfx();
   if(t==5){C.gold++;beep(520,.07,'sine',.06);pop((tx+.5)*T,(ty+.5)*T,'+1 gold','#ffd93d')}if(t==6){C.gem++;beep(880,.09,'sine',.07);pop((tx+.5)*T,(ty+.5)*T,'+1 gem','#8ff')}if(t==8){C.silver++;beep(640,.07,'sine',.06);pop((tx+.5)*T,(ty+.5)*T,'+1 silver','#e6eef5')}if(t==9){C.diamond++;beep(1040,.14,'sine',.08);pop((tx+.5)*T,(ty+.5)*T,'+1 DIAMOND','#8ff6ff');toast('💠 Diamond!')}if(t==2){C.coal++;beep(220,.06);pop((tx+.5)*T,(ty+.5)*T,'+1 coal','#fff')}
   if(t==3){C.oil++;beep(330,.08,'sine',.07);pop((tx+.5)*T,(ty+.5)*T,'+1 oil','#ffe35a');
-   if(Math.random()<.06){const b=Math.round(60*mult()*(1+ty/30));S.money+=b;S.earned+=b;toast('💥 GUSHER! +$'+fmt(b));playMoneySfx()}}
-  if(wg&&Math.random()<S.up.lucky*.02){const lk=({2:'coal',3:'oil',5:'gold',6:'gem',8:'silver',9:'diamond'})[t];if(lk&&cw()+wg<=cap()){C[lk]++;pop((tx+.5)*T,(ty-.1)*T,'LUCKY x2!','#ffe45c')}}
+   if(Math.random()<Math.min(.5,.06*CFG.luck)){const b=Math.round(60*BAL.sell*mult()*(1+ty/30));S.money+=b;S.earned+=b;toast('💥 GUSHER! +$'+fmt(b));playMoneySfx()}}
+  if(wg&&Math.random()<Math.min(.9,S.up.lucky*.02*CFG.luck)){const lk=({2:'coal',3:'oil',5:'gold',6:'gem',8:'silver',9:'diamond'})[t];if(lk&&cw()+wg<=cap()){C[lk]++;pop((tx+.5)*T,(ty-.1)*T,'LUCKY x2!','#ffe45c')}}
+  if(mi&&wg)gotMut(mi-1,t,tx,ty);
   }
 }
+function mutRefresh(){const p=mutP();if(p<=mutLast)return;const q=1-(1-p)/(1-mutLast);for(let i=0;i<G.length;i++)if(!M[i]&&MT[G[i]]&&Math.random()<q)M[i]=mutPick()+1;mutLast=p}
+function mutReset(){M.fill(0);mutLast=0;mutRefresh()}
+function fanfare(){if(!ctxA())return;const t=ac.currentTime;[523,659,784,1047,1319].forEach((f,i)=>tone(f,t+i*.07,.3,'triangle',.3,sg))}
+function gotMut(i,t,tx,ty){const m=MUT[i],k=({2:'coal',3:'oil',5:'gold',6:'gem',8:'silver',9:'diamond'})[t],eff=m.m*mutVal(),b=Math.max(0,ov(k)*(eff-1));CB.v+=b;CB.n++;S.mut[m.k]=(S.mut[m.k]||0)+1;
+ const x=(tx+.5)*T,y=(ty+.5)*T;pop(x,y-T*.5,m.i+' '+m.n.toUpperCase()+' x'+fx(eff),m.c);burst(x,y,m.c,i>=3?30:16,1);beep(500+i*140,.12,'sine',.07);
+ if(i>=3)toast(m.i+' '+m.n+' '+k+'! worth x'+fx(eff)+' (+$'+fmt(b*mult())+')');
+ if(i>=5){shake=.5;fanfare()}}
 const col=(x,y,t)=>t==2?'#222':t==3?'#ffd93d':t==4?'#9a9ab5':t==5?'#ffd23d':t==6?'#6ff0ff':t==8?'#dfe7ee':t==9?'#9ff6ff':t==7?'#ff6a1a':STGc[stg(y)].c||`hsl(${(28+y*1.6)%360},75%,55%)`;
 // draw
 // SpriteForge assets (16x16 pixel art, made with SpriteForge): palette + rows of hex indexes
@@ -282,6 +325,7 @@ function draw(){
   if(t!=4&&!sg&&S.stage!=2){ctx.globalCompositeOperation='hue';ctx.fillStyle=`hsl(${h},80%,55%)`;ctx.fillRect(sx,sy,T+1,T+1);ctx.globalCompositeOperation='source-over'}
   if(y==1&&S.stage!=2){ctx.fillStyle='#4bdc5b';ctx.fillRect(sx,sy,T+1,9);ctx.fillStyle='#8cf57a';ctx.fillRect(sx,sy,T+1,4)}
   if(t==3||t>4){ctx.fillStyle='#fff';ctx.globalAlpha=Math.sin(time*5+x*3+y)*.5+.5;ctx.fillRect(sx+T*.2,sy+T*.62,T*.12,T*.12);ctx.globalAlpha=1}
+  {const mu=M[y*W+x];if(mu&&t!=4){const cc=mu==7?`hsl(${(time*200)%360},100%,60%)`:MUT[mu-1].c,pl=Math.sin(time*6+x*2+y)*.5+.5,sp=(time*1.6+x*.37+y*.61)%1;ctx.save();ctx.globalAlpha=.18+.3*pl;ctx.fillStyle=cc;ctx.fillRect(sx,sy,T+1,T+1);ctx.globalAlpha=1;ctx.lineWidth=3;ctx.strokeStyle=cc;ctx.strokeRect(sx+2,sy+2,T-3,T-3);ctx.fillStyle='#fff';ctx.globalAlpha=1-sp;ctx.fillRect(sx+T*(.15+.7*((x*7+y*3)%5)/5),sy+T*(.85-sp*.7),4,4);ctx.restore()}}
   if(dg){const n=Math.ceil(P.dig.p*CR.length);ctx.lineCap='round';ctx.lineJoin='round';
    for(const [w,c] of[[5,'rgba(20,10,40,.8)'],[2,'rgba(255,255,255,.85)']]){ctx.lineWidth=w;ctx.strokeStyle=c;for(let i=0;i<n;i++){ctx.beginPath();CR[i].forEach(([u,v],j)=>j?ctx.lineTo(sx+u*T,sy+v*T):ctx.moveTo(sx+u*T,sy+v*T));ctx.stroke()}}
    ctx.fillStyle=`rgba(255,255,255,${P.dig.p*.25})`;ctx.fillRect(sx,sy,T,T);ctx.restore()}
@@ -299,42 +343,46 @@ function draw(){
  // hud
  $('#money').firstChild.nodeValue='💵 $'+fmt(S.money);$('#inc').textContent=inc()>0?'+$'+fmt(inc())+'/s crew':'';
  $('#depth').textContent=Math.max(0,Math.round(P.y*3));$('#stg').textContent=(S.stage==2?'Stage 2 · ':'')+STGc[stg(Math.round(P.y))].n;
- $('#cb').style.width=cw()/cap()*100+'%';$('#ct').textContent=`📦 ${cw()}/${cap()}  ⚫${C.coal} 🛢${C.oil}${C.silver?" ⚪"+C.silver:""}${C.diamond?" 💠"+C.diamond:""}${C.gold?" \u{1F7E1}"+C.gold:""}${C.gem?" \u{1F48E}"+C.gem:""}`;
+ $('#cb').style.width=cw()/cap()*100+'%';$('#ct').textContent=`📦 ${cw()}/${cap()}  ⚫${C.coal} 🛢${C.oil}${C.silver?" ⚪"+C.silver:""}${C.diamond?" 💠"+C.diamond:""}${C.gold?" \u{1F7E1}"+C.gold:""}${C.gem?" \u{1F48E}"+C.gem:""}${CB.n?" \u{1F9EC}"+CB.n:""}`;
+ $('#gb').style.width=Math.min(100,S.earned/BAL.goal*100)+'%';{const pc=S.earned/BAL.goal*100;$('#gt').textContent='\u{1F3AF} $1B  '+(pc>=100?'DONE!':pc.toFixed(pc<10?2:1)+'%')}
  $('#fb').style.width=Math.max(0,fuel)/fmax()*100+'%';$('#ft').textContent='⛽ Fuel';if(barS!==S.s2){barS=S.s2;$('#bshop').style.display=S.s2?'':'none';$('#tshop').style.display=S.s2?'':'none'}
- for(const [id,k] of[['#mc','coal'],['#mo','oil']])$(id+' span').textContent=`$${Math.round(price[k]*mk[k].m*mult())} ${mk[k].up?'▲':'▼'}`;
+ for(const [id,k] of[['#mc','coal'],['#mo','oil']])$(id+' span').textContent=`$${Math.round(ov(k)*mult())} ${mk[k].up?'▲':'▼'}`;
 }
 let last=performance.now();
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;upd(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 // panel
 let tab='up';
-const TT={up:'⚙️ Upgrades',wk:'👷 Hire Crew',shop:'🛠️ Drill Shop',st:'🔥 Stage 2'};
+const TT={up:'⚙️ Upgrades',wk:'👷 Hire Crew',shop:'🛠️ Drill Shop',mut:'🧬 Mutations',st:'🔥 Stage 2'};
 function icn(key,fb,filt){return AOK[key]?`<img src="assets/${key}.png">`:`<img src="${fb}" ${filt?`style="filter:${filt}"`:''}>`}
+function mutPanel(){const p=mutP(),tot=MUT.reduce((a,m,i)=>a+mutW(i),0);let h=`<div class="ch row"><span class="ic">\u{1F9EC}</span><div class="tx">Mutation chance<em>${(p*100).toFixed(1)}%</em><small>per ore block \u00B7 Luck x${fx(CFG.luck)} \u00B7 Mutation value x${fx(mutVal())}</small></div></div>`;
+ MUT.forEach((m,i)=>{const n=S.mut[m.k]||0,odds=Math.round(tot/(p*mutW(i)));h+=`<div class="ch row ${n?'':'dim'}"><span class="ic" style="background:${m.c}">${n?m.i:'\u2754'}</span><div class="tx">${n?m.n:'Unknown mutation'}<em>x${fx(m.m*mutVal())}</em><small>1 in ${fmt(odds)} ores \u00B7 found ${n}</small></div></div>`});return h}
 function rend(){const L=$('#list');$('#ttl').textContent=TT[tab];
- for(const[id,t]of[['#tu','up'],['#tw','wk'],['#tshop','shop'],['#tst','st']])$(id).classList.toggle('on',tab==t);
+ for(const[id,t]of[['#tu','up'],['#tw','wk'],['#tshop','shop'],['#tmut','mut'],['#tst','st']])$(id).classList.toggle('on',tab==t);
  let h='';
- if(tab=='up')UP.forEach(u=>{if(u.s==2&&!S.s2)return;const lv=S.up[u.k],mx=lv>=(u.m||MAXL),c=Math.round(u.b*Math.pow(u.g,lv)),ok=S.money>=c&&!mx;
+ if(tab=='up')UP.forEach(u=>{if(u.s==2&&!S.s2)return;const lv=S.up[u.k],mx=lv>=(u.m||MAXL),c=ucost(u,lv),ok=S.money>=c&&!mx;
   h+=`<div class="ch row ${ok?'':'dim'}"><span class="ic">${u.i}</span><div class="tx">${u.n}<em>Lv ${lv}/${u.m||MAXL}</em><small>${u.d}</small></div><button class="buy" data-t="up" data-k="${u.k}" ${ok?'':'disabled'}>${mx?'MAX':'$'+fmt(c)}</button></div>`});
- else if(tab=='wk'){WK.forEach((w,i)=>{if(w.s==2&&!S.s2)return;const n=S.wk[w.k],c=Math.round(w.b*Math.pow(cg(w),n)),ok=S.money>=c;
+ else if(tab=='wk'){WK.forEach((w,i)=>{if(w.s==2&&!S.s2)return;const n=S.wk[w.k],c=wcost(w,n),ok=S.money>=c;
   if(w.s==2&&WK[i-1].s!=2)h+='<div class="ch row" style="justify-content:center"><b>🔥 Stage 2 Crew</b></div>';
   const ic=w.s==2?icn('crew_'+w.k,WI,`hue-rotate(${[40,200,330,100][i-4]}deg)`):`<img src="${WI}" style="filter:hue-rotate(${[0,150,230,300][i]}deg)">`;
-  h+=`<div class="ch row ${ok?'':'dim'}"><span class="ic">${ic}</span><div class="tx">${w.n}<em>x${n}</em><small>Earns $${w.r<1?w.r:fmt(w.r)}/s each, even while you are away</small></div><button class="buy" data-t="wk" data-k="${w.k}" ${ok?'':'disabled'}>$${fmt(c)}</button></div>`});
+  h+=`<div class="ch row ${ok?'':'dim'}"><span class="ic">${ic}</span><div class="tx">${w.n}<em>x${n}</em><small>Earns $${(v=>v<10?+v.toFixed(2):fmt(v))(w.r*BAL.crew)}/s each, even while you are away (50% rate offline)</small></div><button class="buy" data-t="wk" data-k="${w.k}" ${ok?'':'disabled'}>$${fmt(c)}</button></div>`});
   if(!S.s2)h+='<div class="ch row dim"><span class="ic">🔒</span><div class="tx">Stage 2 crew<small>Four stronger crew types unlock when you enter Stage 2</small></div></div>'}
+ else if(tab=='mut')h+=mutPanel();
  else if(tab=='shop')DRILL.forEach((d,i)=>{if(!i)return;const own=S.drill>=i,lock=i>S.drill+1,ok=!own&&!lock&&S.money>=d.c;
   h+=`<div class="ch row ${ok||own?'':'dim'}"><span class="ic">${icn('drill'+i,FB['drill'+i])}</span><div class="tx">${d.n}<em>${own?(S.drill==i?'Equipped':'Owned'):'Tier '+i}</em><small>${d.d}</small></div><button class="buy" data-t="drill" data-k="${i}" ${ok?'':'disabled'}>${own?'✔':lock?'🔒':'$'+fmt(d.c)}</button></div>`});
- else if(!S.s2){const ok=S.money>=2e6;h+=`<div class="ch row ${ok?'':'dim'}"><span class="ic">🔥</span><div class="tx">Stage 2: Magma Mantle<em>1000 m</em><small>Silver, gold and rare diamonds, but dodge the erupting magma vents. Unlocks new crew and a drill shop.</small></div><button class="buy" data-t="gate" ${ok?'':'disabled'}>$2M</button></div>`}
+ else if(!S.s2){const ok=S.money>=BAL.gate;h+=`<div class="ch row ${ok?'':'dim'}"><span class="ic">🔥</span><div class="tx">Stage 2: Magma Mantle<em>1000 m</em><small>Silver, gold and rare diamonds, but dodge the erupting magma vents. Unlocks new crew and a drill shop.</small></div><button class="buy" data-t="gate" ${ok?'':'disabled'}>$${fmt(BAL.gate)}</button></div>`}
  else for(const n of[1,2]){const cur=S.stage==n;h+=`<div class="ch row"><span class="ic">${n==1?'⛏️':'🔥'}</span><div class="tx">${n==1?'Stage 1: Deep Drill':'Stage 2: Magma Mantle'}<em>${n==1?'510 m':'1000 m'}</em><small>${cur?'You are digging here':'Travel here from the surface'}</small></div><button class="buy" data-t="stage" data-k="${n}" ${cur?'disabled':''}>${cur?'HERE':'GO'}</button></div>`}
  const st=L.scrollTop;L.innerHTML=h;L.scrollTop=st}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return;audio();const k=b.dataset.k,t=b.dataset.t;
- if(t=='up'){const u=UP.find(x=>x.k==k),c=Math.round(u.b*Math.pow(u.g,S.up[k]));if(S.money>=c&&S.up[k]<(u.m||MAXL)){S.money-=c;S.up[k]++;if(k=='fuel')fuel=fmax()}}
- else if(t=='wk'){const w=WK.find(x=>x.k==k),c=Math.round(w.b*Math.pow(cg(w),S.wk[k]));if(S.money>=c){S.money-=c;S.wk[k]++}}
+ if(t=='up'){const u=UP.find(x=>x.k==k),c=ucost(u,S.up[k]);if(S.money>=c&&S.up[k]<(u.m||MAXL)){S.money-=c;S.up[k]++;if(k=='fuel')fuel=fmax();if(k=='catalyst')mutRefresh()}}
+ else if(t=='wk'){const w=WK.find(x=>x.k==k),c=wcost(w,S.wk[k]);if(S.money>=c){S.money-=c;S.wk[k]++}}
  else if(t=='drill'){const i=+k,d=DRILL[i];if(i==S.drill+1&&S.money>=d.c){S.money-=d.c;S.drill=i;toast('New drill: '+d.n+'!')}}
- else if(t=='gate'){if(S.money>=2e6&&!S.s2){S.money-=2e6;S.s2=1;toast('🔥 Stage 2 unlocked! New crew and a drill shop');if(P.y<=.01&&!P.rise)switchStage(2)}}
+ else if(t=='gate'){if(S.money>=BAL.gate&&!S.s2){S.money-=BAL.gate;S.s2=1;toast('🔥 Stage 2 unlocked! New crew and a drill shop');if(P.y<=.01&&!P.rise)switchStage(2)}}
  else if(t=='stage')switchStage(+k);
  rend();save()});
 function openP(t){tab=t=='shop'&&!S.s2?'st':t;open=true;for(const k in held)held[k]=0;$('#pn').classList.add('show');$('#bar').style.display='none';rend()}
 function closeP(){open=false;$('#pn').classList.remove('show');$('#bar').style.display='flex'}
 setInterval(()=>{if(open)rend()},500);
-$('#tu').onclick=()=>{tab='up';rend()};$('#tw').onclick=()=>{tab='wk';rend()};$('#tshop').onclick=()=>{tab='shop';rend()};$('#tst').onclick=()=>{tab='st';rend()};$('#rs').onclick=closeP;
+$('#tu').onclick=()=>{tab='up';rend()};$('#tw').onclick=()=>{tab='wk';rend()};$('#tshop').onclick=()=>{tab='shop';rend()};$('#tmut').onclick=()=>{tab='mut';rend()};$('#tst').onclick=()=>{tab='st';rend()};$('#rs').onclick=closeP;
 document.querySelectorAll('#bar .seg').forEach(b=>b.onclick=()=>{audio();const a=b.dataset.a;a=='home'?home():openP(a)});
 // input
 const KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'};
@@ -361,7 +409,7 @@ function push(){const d=S.best+S.best2,e=Math.floor(S.earned),now=Date.now();if(
 async function lbLoad(){const r=await api('/api/scores','GET');if(r.ok&&Array.isArray(r.j)){lbRows=r.j;if(lv.style.display!=='none')lbRender()}}
 setInterval(()=>{if(lv.style.display!=='none')lbLoad()},10000);
 // cloud save
-function applySave(o){S.money=+o.money||0;S.best=+o.best||0;S.earned=+o.earned||0;S.cheat=o.cheat?1:0;S.best2=+o.best2||0;S.s2=o.s2?1:0;S.drill=Math.min(3,+o.drill||0);{const ns=S.s2&&o.stage==2?2:1;if(ns!==S.stage){S.stage=ns;rebuild()}}for(const k in S.up)S.up[k]=+(o.up&&o.up[k])||0;for(const k in S.wk)S.wk[k]=+(o.wk&&o.wk[k])||0;fuel=Math.min(fuel,fmax());try{localStorage.setItem('ddt1',JSON.stringify(S))}catch(e){}}
+function applySave(o){S.money=+o.money||0;S.best=+o.best||0;S.earned=+o.earned||0;S.cheat=o.cheat?1:0;S.best2=+o.best2||0;S.s2=o.s2?1:0;S.drill=Math.min(3,+o.drill||0);{const ns=S.s2&&o.stage==2?2:1;if(ns!==S.stage){S.stage=ns;rebuild()}}for(const k in S.up)S.up[k]=+(o.up&&o.up[k])||0;for(const k in S.wk)S.wk[k]=+(o.wk&&o.wk[k])||0;for(const k in S.mut)S.mut[k]=+(o.mut&&o.mut[k])||0;S.seen=+o.seen||0;msI=MS.filter(v=>S.earned>=v).length;fuel=Math.min(fuel,fmax());catchUp();try{localStorage.setItem('ddt1',JSON.stringify(S))}catch(e){}}
 function dropToken(del){if(!TOKEN)return;TOKEN='';ACCT='';EP='';pName='Guest';try{localStorage.removeItem('ddt_tok');localStorage.removeItem('ddt_acct');localStorage.removeItem('ddt_ep')}catch(e){}if(del){applySave({});toast('Your account was deleted by an admin')}else toast('Session expired. Log in again to sync');showMenu()}
 async function cloudPush(force){if(!TOKEN||csBusy)return;csBusy=true;const r=await api('/api/save','PUT',{save:S,force:force||CF?1:0,ep:EP===''?undefined:EP});CF=0;
  if(r.status===409&&r.j.reset){applySave({});setEp(r.j.ep);toast('Your stats were reset by an admin');showMenu()}else if(r.status===409&&r.j.save){applySave(r.j.save);toast('Loaded newer progress from your account')}else if(r.status===401)dropToken();csBusy=false}
@@ -378,7 +426,7 @@ async function authGo(kind){if(authBusy)return;const u=$('#au').value.trim(),p=$
  $('#apass').value='';const g=await api('/api/save','GET'),c=g.ok?g.j.save:null;if(g.ok)setEp(g.j.ep);
  if(c&&(+c.earned||0)>=S.earned){applySave(c);toast('Progress loaded from your account')}else await cloudPush(1);
  authBusy=false;amsg('');showMenu()}
-async function logout(){await cloudPush();await api('/api/auth','POST',{action:'logout'});S.money=S.best=S.earned=S.cheat=S.best2=S.s2=S.drill=0;S.stage=1;for(const k in S.up)S.up[k]=0;for(const k in S.wk)S.wk[k]=0;
+async function logout(){await cloudPush();await api('/api/auth','POST',{action:'logout'});S.money=S.best=S.earned=S.cheat=S.best2=S.s2=S.drill=0;S.stage=1;for(const k in S.up)S.up[k]=0;for(const k in S.wk)S.wk[k]=0;for(const k in S.mut)S.mut[k]=0;S.seen=0;
  try{localStorage.removeItem('ddt1');localStorage.removeItem('ddt_tok');localStorage.removeItem('ddt_acct');localStorage.removeItem('ddt_ep')}catch(e){}TOKEN='';location.reload()}
 // menu
 function showMenu(){inMenu=true;for(const k in held)held[k]=0;const li=!!TOKEN;$('#aform').style.display=li?'none':'flex';$('#awho').style.display=li?'flex':'none';$('#awhot').textContent=ACCT;
@@ -392,31 +440,82 @@ $('#mplay').onclick=play;$('#mlb').onclick=showLB;$('#lback').onclick=showMenu;$
 $('#alogin').onclick=()=>authGo('login');$('#asign').onclick=()=>authGo('signup');$('#alogout').onclick=logout;
 for(const id of['#au','#apass'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')authGo('login')});
 if(TOKEN)bootSync();
+// ===== Live events: announcements, global boosts, gifts, offline earnings, milestones =====
+const popQ=[];let popOn=false;
+function alertSfx(){if(!ctxA())return;const t=ac.currentTime;[[784,0],[988,.12],[1175,.24],[1568,.36]].forEach(([f,d])=>tone(f,t+d,.2,'triangle',.3,sg))}
+function showPop(h,t,kind){popQ.push({h,t,kind});nextPop()}
+function nextPop(){if(popOn||!popQ.length||admOpen)return;popOn=true;const p=popQ.shift();$('#pph').textContent=p.h;$('#ppt').textContent=p.t;$('#pop').className='on '+(p.kind||'info');alertSfx()}
+$('#ppok').onclick=()=>{$('#pop').className='';popOn=false;nextPop()};
+const MS=[1e4,1e5,1e6,1e7,1e8,2.5e8,5e8,1e9];let msI=MS.filter(v=>S.earned>=v).length;
+function msCheck(){if(msI<MS.length&&S.earned>=MS[msI]){const v=MS[msI++];if(v>=BAL.goal){showPop('\u{1F3C6} BILLIONAIRE!','You earned your first $1,000,000,000. You are a true Deep Drill Tycoon!','event');fanfare()}else toast('\u{1F3AF} Milestone: $'+fmt(v)+' earned in total')}}
+function catchUp(){const t=+S.seen;if(!t)return;const gap=Math.min(BAL.offCap,Math.max(0,(Date.now()-t)/1000));S.seen=Date.now();if(gap<120)return;const g=Math.floor(inc()*gap*BAL.offEff);if(g<=0)return;S.money+=g;S.earned+=g;
+ setTimeout(()=>showPop('\u{1F477} Welcome back!','Your crew kept working while you were away: +$'+fmt(g)+' ('+(gap>=3600?(gap/3600).toFixed(1)+' h':Math.round(gap/60)+' min')+' at 50% pay, 12 h max).'),500)}
+let hidAt=0;
+addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();save()}else if(hidAt){const gap=Math.min(BAL.offCap,(Date.now()-hidAt)/1000);hidAt=0;S.seen=Date.now();if(gap>=30){const g=Math.floor(inc()*gap*BAL.offEff);if(g>0){S.money+=g;S.earned+=g;toast('\u{1F477} Crew earned $'+fmt(g)+' while the tab was hidden')}}cfgPoll()}});
+let ANN=null,annHide='',annSeen='',giftSeen='',claiming=false;const evEnd={luck:0,mut:0,inc:0};
+try{annHide=localStorage.getItem('ddt_annh')||'';annSeen=localStorage.getItem('ddt_anns')||'';giftSeen=localStorage.getItem('ddt_gift')||''}catch(e){}
+const cd=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function evRender(){const now=Date.now();for(const k of['luck','mut','inc'])if(evEnd[k]&&now>evEnd[k]){CFG[k]=1;evEnd[k]=0}
+ if(ANN&&ANN.end&&now>ANN.end)ANN=null;
+ const ch=[['luck','\u{1F340} Luck'],['mut','\u{1F9EC} Mutation'],['inc','\u{1F4B0} Income']].filter(([k])=>CFG[k]>1).map(([k,l])=>l+' x'+fx(CFG[k])+(evEnd[k]?' \u00B7 '+cd(evEnd[k]-now):'')).join('   '),showA=ANN&&ANN.id!==annHide,el=$('#ann');
+ if(!showA&&!ch){el.style.display='none';document.body.classList.remove('hasann');return}
+ el.style.display='flex';el.className='ch '+(showA?ANN.kind:'info');$('#annt').textContent=showA?'\u{1F4E2} '+ANN.text:'';$('#annt').style.display=showA?'':'none';$('#evs').textContent=ch;$('#evs').style.display=ch?'block':'none';$('#annx').style.display=showA?'':'none';document.body.classList.add('hasann')}
+$('#annx').onclick=()=>{if(ANN){annHide=ANN.id;try{localStorage.setItem('ddt_annh',annHide)}catch(e){}}evRender()};
+setInterval(evRender,1000);
+function cfgApply(j){const now=Date.now(),o=[CFG.luck,CFG.mut,CFG.inc];
+ CFG.luck=+j.luck||1;CFG.mut=+j.mut||1;CFG.inc=+j.inc||1;evEnd.luck=j.lr?now+j.lr*1000:0;evEnd.mut=j.mr?now+j.mr*1000:0;evEnd.inc=j.ir?now+j.ir*1000:0;
+ if(CFG.luck>o[0]||CFG.mut>o[1])mutRefresh();
+ if(CFG.luck>o[0])toast('\u{1F340} Luck boost x'+fx(CFG.luck)+'!');else if(CFG.mut>o[1])toast('\u{1F9EC} Mutation boost x'+fx(CFG.mut)+'!');else if(CFG.inc>o[2])toast('\u{1F4B0} Income boost x'+fx(CFG.inc)+'!');
+ ANN=j.ann?{id:j.ann.id,text:j.ann.text,kind:j.ann.kind,end:j.ann.r?now+j.ann.r*1000:0}:null;
+ if(ANN&&ANN.id!==annSeen){annSeen=ANN.id;try{localStorage.setItem('ddt_anns',annSeen)}catch(e){}showPop(ANN.kind=='event'?'\u{1F389} EVENT':ANN.kind=='warn'?'\u26A0\uFE0F WARNING':'\u{1F4E2} ANNOUNCEMENT',ANN.text,ANN.kind)}
+ if(j.gift&&j.gift.id!==giftSeen&&TOKEN)claimGift(j.gift);
+ evRender()}
+async function claimGift(g){if(claiming)return;claiming=true;const r=await api('/api/config','POST',{action:'claim',id:g.id});claiming=false;if(!r.ok)return;giftSeen=g.id;try{localStorage.setItem('ddt_gift',g.id)}catch(e){}
+ if(r.j.amount>0){S.money+=r.j.amount;save();showPop('\u{1F381} FREE MONEY','You received $'+fmt(r.j.amount)+(r.j.note?' \u2014 '+r.j.note:'')+'!','event');playMoneySfx()}}
+async function cfgPoll(){const r=await api('/api/config','GET');if(r.ok&&r.j&&r.j.v===1)cfgApply(r.j)}
+setInterval(cfgPoll,10000);
+
 // Admin panel (Alt+T). Client-side only: a convenience for playing around, not real security.
 const AH="8b53f43dad6e3e91d8c7c65eac0262ba662278670d53b0eb227acd3a1c93ba37";let admOK=false,rsArm=false;
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const admSt=document.createElement('style');admSt.textContent=`#adm{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto;background:rgb(24,12,64);touch-action:pan-y}
 #adm .v{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(420px,100%)}#adm input{width:100%;box-sizing:border-box;font:inherit;font-size:20px;text-align:center;padding:10px;border:3px solid #1b2350;border-radius:14px;color:#1b2350;-webkit-user-select:text;user-select:text;touch-action:auto}
-#abtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}#abtn .buy{min-width:0;font-size:16px;padding:10px 6px}#adm .row2{display:flex;gap:10px;width:100%}#adm .row2 .buy{min-width:110px}
+#abtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}#abtn .buy{min-width:0;font-size:16px;padding:10px 6px}#adm .row2{display:flex;gap:10px;width:100%}#adm .row2 .buy{min-width:110px;flex:1}
+#adm select{font:inherit;font-size:16px;padding:9px 6px;border:3px solid #1b2350;border-radius:14px;color:#1b2350;background:#fff;box-sizing:border-box}#adm .sec{color:#fff;font-size:18px;text-shadow:0 2px 0 #1b2350;align-self:flex-start;margin-top:6px}#adm .row2 input{min-width:0;flex:1;font-size:16px;padding:8px 4px}#adm .row2 select{flex:1;min-width:0}#abpre{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}#abpre .buy{min-width:0;font-size:14px;padding:8px 4px}#abmsg,#abst{color:#fff;font-size:14px;text-align:center;text-shadow:0 2px 0 #1b2350;min-height:18px;word-break:break-word}
 #aerr,#anote{color:#fff;font-size:14px;text-align:center;text-shadow:0 2px 0 #1b2350;min-height:18px}`;document.head.appendChild(admSt);
 const adm=document.createElement('div');adm.id='adm';
 adm.innerHTML=`<div class="v" id="alog"><div class="mt" style="font-size:32px">&#128274; Admin</div><input id="apw" type="password" placeholder="Password" autocomplete="off"><button class="buy mb" id="aok">Unlock</button><div id="aerr"></div><button class="buy mb alt" data-close="1">Close</button></div>
 <div class="v" id="apan" style="display:none"><div class="mt" style="font-size:32px">&#128295; Admin Panel</div><div id="abtn"></div>
 <div class="row2"><input id="atd" type="number" min="1" max="509" placeholder="Depth (m)"><button class="buy" id="atp">Teleport</button></div>
-<div id="anote">Using these tools turns off leaderboard posting for this save until you reset it.</div><button class="buy mb alt" id="asrvb">&#127760; Server admin</button><button class="buy mb alt" data-close="1">Close</button></div>
+<div id="anote">Using these tools turns off leaderboard posting for this save until you reset it.</div><button class="buy mb" id="aabb" style="background:linear-gradient(#ff9ce6,#ff3fb0);color:#fff;text-shadow:0 2px 0 #1b2350">&#128165; Admin Abuse</button><button class="buy mb alt" id="asrvb">&#127760; Server admin</button><button class="buy mb alt" data-close="1">Close</button></div>
+<div class="v" id="aab" style="display:none"><div class="mt" style="font-size:28px">&#128165; Admin Abuse</div>
+<input id="abkey" type="password" placeholder="Admin key (only needed once)" autocomplete="off"><div id="abmsg"></div>
+<div class="sec">&#128226; Announcement (shows on every screen)</div>
+<input id="abtxt" maxlength="220" placeholder="Type your message to all players">
+<div class="row2"><select id="abkind"><option value="info">&#128226; Info</option><option value="event">&#127881; Event</option><option value="warn">&#9888;&#65039; Warning</option></select><input id="abamin" type="number" min="0" placeholder="Minutes (0 = until cleared)"></div>
+<div class="row2"><button class="buy" id="absend">Send</button><button class="buy" id="abclr">Clear</button></div>
+<div class="sec">&#127808; Boosts for everyone</div>
+<div class="row2"><input id="abl" type="number" min="1" max="1000" placeholder="Luck x"><input id="abm" type="number" min="1" max="1000" placeholder="Mutation x"><input id="abi" type="number" min="1" max="1000" placeholder="Income x"></div>
+<input id="abbm" type="number" min="0" placeholder="Boost minutes (0 = until reset)">
+<div class="row2"><button class="buy" id="abapply">Apply boosts</button><button class="buy" id="abreset">Reset all</button></div>
+<div id="abpre"><button class="buy" data-p="luck">&#127808; Luck x10 &middot; 30m</button><button class="buy" data-p="mut">&#129516; Mutation x10 &middot; 30m</button><button class="buy" data-p="inc">&#128176; Income x10 &middot; 30m</button><button class="buy" data-p="chaos">&#128165; CHAOS &middot; 15m</button></div>
+<div class="sec">&#127873; Gift money</div>
+<div class="row2"><input id="abga" type="number" min="1" placeholder="Amount $"><input id="abgt" maxlength="12" placeholder="Player (blank = all)"></div>
+<button class="buy mb" id="abgift">Send gift</button>
+<div id="abst"></div><button class="buy mb alt" id="abback">Back</button></div>
 <div class="v" id="asrv" style="display:none"><div class="mt" style="font-size:28px">&#127760; Server Admin</div>
 <input id="akey" type="password" placeholder="Admin key (ADMIN_KEY)" autocomplete="off"><button class="buy mb" id="akeyok">Load players</button>
 <div id="asmsg"></div><div id="aslist"></div>
 <div class="row2"><button class="buy" id="asrl" data-sa="lb" data-lbl="Reset leaderboard">Reset leaderboard</button><button class="buy" id="asrf">Refresh</button></div>
 <button class="buy mb alt" id="asback">Back</button></div>`;document.body.appendChild(adm);
 const cheat=()=>{S.cheat=1;save()};
-const ACT=[[()=>'+$1,000',()=>{S.money+=1e3}],[()=>'+$1,000,000',()=>{S.money+=1e6}],[()=>'+$1B',()=>{S.money+=1e9}],
+const ACT=[[()=>'+$1,000',()=>{S.money+=1e3}],[()=>'+$1,000,000',()=>{S.money+=1e6}],[()=>'+$1B',()=>{S.money+=1e9}],[()=>'x1000 Luck: '+(CFG.luck>=1000?'ON':'OFF'),()=>{CFG.luck=CFG.luck>=1000?1:1000;mutRefresh()}],
  [()=>'Unlock Stage 2',()=>{S.s2=1}],[()=>'Switch stage',()=>{if(S.s2)switchStage(S.stage==2?1:2,1);else S.s2=1}],[()=>'Best drill',()=>{S.drill=3}],[()=>'Max upgrades',()=>{for(const u of UP)S.up[u.k]=u.m||MAXL;fuel=fmax()}],[()=>'+10 of each crew',()=>{for(const k in S.wk)S.wk[k]+=10}],[()=>'Refuel',()=>{fuel=fmax()}],
  [()=>'Infinite fuel: '+(ADM.fuel?'ON':'OFF'),()=>{ADM.fuel^=1}],[()=>'Instant dig: '+(ADM.fast?'ON':'OFF'),()=>{ADM.fast^=1}],
- [()=>rsArm?'Tap again to confirm':'Reset save',()=>{if(!rsArm){rsArm=true;return 1}S.money=S.best=S.earned=S.cheat=S.best2=S.s2=S.drill=0;S.stage=1;for(const k in S.up)S.up[k]=0;for(const k in S.wk)S.wk[k]=0;save();cloudPush(1);setTimeout(()=>location.reload(),800);return 1}]];
+ [()=>rsArm?'Tap again to confirm':'Reset save',()=>{if(!rsArm){rsArm=true;return 1}S.money=S.best=S.earned=S.cheat=S.best2=S.s2=S.drill=0;S.stage=1;for(const k in S.up)S.up[k]=0;for(const k in S.wk)S.wk[k]=0;for(const k in S.mut)S.mut[k]=0;S.seen=0;save();cloudPush(1);setTimeout(()=>location.reload(),800);return 1}]];
 function admRender(){$('#abtn').innerHTML=ACT.map((a,i)=>`<button class="buy" data-i="${i}">${a[0]()}</button>`).join('')}
-function admView(p){$('#alog').style.display=p?'none':'flex';$('#apan').style.display=p==1?'flex':'none';$('#asrv').style.display=p==2?'flex':'none';if(p==1){rsArm=false;admRender()}else if(!p){$('#aerr').textContent='';$('#apw').value='';setTimeout(()=>$('#apw').focus(),50)}}
-function admToggle(on){admOpen=on;for(const k in held)held[k]=0;adm.style.display=on?'flex':'none';if(on)admView(admOK)}
+function admView(p){$('#alog').style.display=p?'none':'flex';$('#apan').style.display=p==1?'flex':'none';$('#aab').style.display=p==3?'flex':'none';$('#asrv').style.display=p==2?'flex':'none';if(p==1){rsArm=false;admRender()}else if(!p){$('#aerr').textContent='';$('#apw').value='';setTimeout(()=>$('#apw').focus(),50)}}
+function admToggle(on){admOpen=on;for(const k in held)held[k]=0;adm.style.display=on?'flex':'none';if(on)admView(admOK);else nextPop()}
 async function admTry(){try{if(await sha('ddt:'+$('#apw').value)===AH){admOK=true;admView(1)}else{$('#aerr').textContent='Wrong password';$('#apw').value=''}}catch(e){$('#aerr').textContent='Needs a secure (https) page'}}
 $('#aok').onclick=admTry;$('#apw').addEventListener('keydown',e=>{if(e.key==='Enter')admTry()});
 adm.addEventListener('click',e=>{if(e.target.dataset.close)admToggle(false);const i=e.target.dataset.i;if(i!=null){const r=ACT[+i][1]();if(!r)cheat();admRender()}});
@@ -426,7 +525,22 @@ async function srv(action,extra){try{const r=await fetch('/api/admin',{method:'P
 async function asLoad(){asArm='';$('#asmsg').textContent='Loading...';const r=await srv('list');if(!r.ok){$('#asmsg').textContent=r.j.error||'Failed ('+r.status+')';if(r.status===401)AKEY='';$('#aslist').innerHTML='';return}
  $('#asmsg').textContent=r.j.users.length+' player'+(r.j.users.length==1?'':'s');
  $('#aslist').innerHTML=r.j.users.map(u=>`<div class="ch lr"><span>${esc(u.n)}${u.cheat?' \u{1F6E0}':''}<br><small style="text-align:left">${u.depth}m \u00B7 $${fmt(u.earned)}${u.stage2?' \u00B7 S2':''}</small></span><button class="buy" data-sa="reset" data-u="${esc(u.u)}" data-lbl="Reset">Reset</button><button class="buy" data-sa="del" data-u="${esc(u.u)}" data-lbl="Delete">Delete</button></div>`).join('')||'<div class="ch lr"><span>No players yet</span></div>'}
-$('#asrvb').onclick=()=>{admView(2);if(AKEY)asLoad()};$('#asback').onclick=()=>admView(1);$('#asrf').onclick=()=>{if(AKEY)asLoad()};
+$('#asrvb').onclick=()=>{admView(2);if(AKEY)asLoad()};
+// ---- Admin Abuse
+$('#aabb').onclick=()=>{admView(3);if(AKEY)abCall('cfg_get',{})};$('#abback').onclick=()=>admView(1);
+function abKey(){const v=$('#abkey').value;if(v){AKEY=v;$('#abkey').value=''}if(!AKEY){$('#abmsg').textContent='Enter the admin key first';return false}return true}
+function abStatus(c){if(!c)return;const l=[];for(const[k,r,n]of[['luck','lr','\u{1F340} Luck'],['mut','mr','\u{1F9EC} Mutation'],['inc','ir','\u{1F4B0} Income']])if(c[k]>1)l.push(n+' x'+fx(c[k])+(c[r]?' ('+cd(c[r]*1000)+' left)':' (until reset)'));
+ $('#abst').textContent='LIVE NOW: '+(l.join(' \u00B7 ')||'no boosts')+(c.ann?' \u00B7 \u{1F4E2} "'+c.ann.text.slice(0,60)+'"':'')+(c.gift?' \u00B7 \u{1F381} $'+fmt(c.gift.amount)+' to '+c.gift.to:'')}
+async function abCall(action,extra,ok){if(!abKey())return;$('#abmsg').textContent='Working...';const r=await srv(action,extra);if(!r.ok){$('#abmsg').textContent=r.j.error||'Failed ('+r.status+')';if(r.status===401)AKEY='';return}$('#abmsg').textContent=ok||'Connected';abStatus(r.j.cfg);cfgPoll()}
+$('#abkey').addEventListener('keydown',e=>{if(e.key==='Enter')abCall('cfg_get',{})});
+$('#absend').onclick=()=>abCall('announce',{text:$('#abtxt').value,kind:$('#abkind').value,minutes:$('#abamin').value||0},'Announcement sent to everyone');
+$('#abclr').onclick=()=>abCall('clear_ann',{},'Announcement cleared');
+const abBoost=(o,msg)=>abCall('boost',o,msg||'Boosts applied');
+$('#abapply').onclick=()=>abBoost({luck:$('#abl').value,mut:$('#abm').value,inc:$('#abi').value,minutes:$('#abbm').value||0});
+$('#abreset').onclick=()=>abCall('reset_boost',{},'All boosts reset');
+$('#abpre').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const p=b.dataset.p;
+ if(p=='chaos'){abBoost({luck:25,mut:25,inc:5,minutes:15},'\u{1F4A5} CHAOS started: luck x25, mutation x25, income x5')}else abBoost({[p]:10,minutes:30},'x10 boost for 30 minutes')});
+$('#abgift').onclick=()=>abCall('gift',{amount:$('#abga').value,to:$('#abgt').value||'all'},'Gift sent');$('#asback').onclick=()=>admView(1);$('#asrf').onclick=()=>{if(AKEY)asLoad()};
 $('#akeyok').onclick=()=>{AKEY=$('#akey').value;$('#akey').value='';asLoad()};$('#akey').addEventListener('keydown',e=>{if(e.key==='Enter')$('#akeyok').click()});
 $('#asrv').addEventListener('click',async e=>{const b=e.target.closest('button[data-sa]');if(!b)return;const key=b.dataset.sa+':'+(b.dataset.u||'');
  if(asArm!==key){asArm=key;for(const x of $('#asrv').querySelectorAll('button[data-sa]'))x.textContent=x.dataset.lbl;b.textContent='Sure?';return}
@@ -434,5 +548,6 @@ $('#asrv').addEventListener('click',async e=>{const b=e.target.closest('button[d
  if(!r.ok)$('#asmsg').textContent=r.j.error||'Failed';else{await asLoad();$('#asmsg').textContent={reset_stats:'Stats reset',delete_user:'Profile deleted',reset_lb:'Leaderboard reset'}[a]}});
 addEventListener('keydown',e=>{if(e.altKey&&e.code==='KeyT'){e.preventDefault();admToggle(!admOpen)}else if(e.key==='Escape'&&admOpen)admToggle(false)});
 
+mutReset();catchUp();cfgPoll();evRender();
 showMenu();
 </script></body></html>

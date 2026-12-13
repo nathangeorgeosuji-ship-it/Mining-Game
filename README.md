@@ -16,7 +16,7 @@ Only logged-in players post to the leaderboard. If you deployed the earlier vers
 `ddt:lb` and `ddt:names` once to remove its guest entries.
 
 ## Stage 2 (Magma Mantle)
-Costs $2,000,000 (Upgrades panel > Stage 2 tab), 1000 m deep, with silver, gold, rare diamonds and erupting magma vents.
+Costs $6,000,000 (Stage 2 tab), 1000 m deep, with silver, gold, rare diamonds and erupting magma vents.
 Unlocks four new crew types and a Drill Shop (Titanium, Diamond-Tip, Plasma). Progress syncs with the cloud save.
 Art: drop the Pixel Engine PNGs into `assets/` (see `assets/README.txt`). The game works without them.
 
@@ -30,11 +30,36 @@ Art: drop the Pixel Engine PNGs into `assets/` (see `assets/README.txt`). The ga
 Wrong keys are rate-limited (10 tries per 10 minutes per IP). The ADMIN_KEY is checked on the server, so it cannot be bypassed from the browser.
 
 ## Balance (v2)
-Crew now cost 30% more per hire (Stage 2 crew 50%) instead of 15%, crew earn about half as much,
-upgrades cost more per level, fuel drains 25% faster and rock is 25% tougher.
+(superseded by v4 below)
 
 ## Upgrades (v3)
 Original five (max Lv 15): Drill Power, Engine Speed, Cargo Hold, Fuel Tank, Refinery Deal.
 New: Eco Engine (-4% fuel use/level, max 10), Lucky Strike (+2% chance to double an ore/level, max 10),
 Rescue Beacon (keep +10% cargo when out of fuel/level, max 5), Crew Training (+4% crew income/level, max 10),
 Heat Shield (-5% magma damage/level, max 10, appears once Stage 2 is unlocked).
+
+## v4: Hard mode, mutations, live events
+
+**Pace.** The whole economy was re-tuned so that **$1,000,000,000 takes about 5 days**. All the pace knobs are in one
+block in `index.html` between `/*BAL-START*/` and `/*BAL-END*/` (`BAL.sell`, `BAL.crew`, `BAL.cost`, `BAL.hard`, `BAL.fuel`,
+`BAL.gate`, crew cost growth `cg`, drill prices...). I tuned it with a headless simulator that runs this exact block with a
+bot miner and a "smart shopper": about 5 days for someone playing ~5 h/day, about 6 days at 2 h/day, still about 5 days at
+10 h/day (late game is limited by crew payback, not by how long you play). Sell prices are x0.4, crew pay x0.05, upgrades
+cost 3x, rock is 1.5x tougher, fuel drains 1.3x faster, magma burns 30% of fuel and vents are denser.
+Crew costs grow x1.55 (Stage 1) / x1.9 (Stage 2) per hire. A new gold bar under cargo/fuel shows progress to $1B,
+with milestone toasts and a Billionaire celebration.
+
+**Offline earnings.** Crew now really earn while you are away (also while the tab is hidden): 50% pay, up to 12 h.
+
+**Mutations.** About 4% of ore blocks spawn mutated (glowing outline). Mutated ore sells for a multiple of its price:
+Shiny x2, Radioactive x3.5, Crystalline x6, Molten x10, Cosmic x25, Void x60, Rainbow x150. New upgrades:
+**Mutation Catalyst** (+15% mutation chance/level) and **Gene Splicer** (+10% mutation value/level). The **Genes** tab
+lists every mutation, its odds and how many you found. Mutation counts sync with the cloud save.
+
+**Admin Abuse (Alt+T > Admin Abuse).** Uses your `ADMIN_KEY`; changes reach every player within ~10 seconds.
+- **Announcement**: pop-up + banner on every screen (info / event / warning, optional timer, Clear button).
+- **Boosts for everyone**: **Luck** (more/rarer mutations, more lucky doubles and gushers), **Mutation multiplier**
+  (multiplies every mutation payout) and **Income multiplier** (crew pay), x1 to x1000, with an optional timer.
+  Presets for x10 and a CHAOS combo (luck x25, mutation x25, income x5). Boosts show as timers on players' screens.
+- **Gift money** to everyone or one player (claimed automatically once per account, logged-in players only).
+Backend: `api/config.js` (public live config + gift claim), new actions in `api/admin.js`, stored in Redis key `ddt:cfg`.
