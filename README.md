@@ -69,3 +69,13 @@ lists every mutation, its odds and how many you found. Mutation counts sync with
   Presets for x10 and a CHAOS combo (luck x25, mutation x25, income x5). Boosts show as timers on players' screens.
 - **Gift money** to everyone or one player (claimed automatically once per account, logged-in players only).
 Backend: `api/config.js` (public live config + gift claim), new actions in `api/admin.js`, stored in Redis key `ddt:cfg`.
+
+## Performance improvements
+
+The current build reduces work on each frame to keep play smoother, especially on phones:
+- Achievement conditions are checked twice per second instead of on every animation frame.
+- HUD text and progress bars update at 10 Hz and only when their displayed values change.
+- Canvas rendering is capped at about 45 FPS on narrow/mobile screens and 50 FPS on larger screens, with a lower backing resolution on phones.
+- Full-screen menu/admin/achievement overlays no longer redraw the hidden game canvas, and the animation loop pauses while the browser tab is hidden.
+- Particle bursts and floating text have hard caps to prevent temporary effects from creating an excessive workload.
+- Expensive backdrop blur filters are disabled on smaller screens.

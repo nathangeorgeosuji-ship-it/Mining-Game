@@ -185,6 +185,13 @@ body.hasann #bars,body.hasann #mk{top:calc(env(safe-area-inset-top,0px) + 138px)
 #pop.event #pph{background:linear-gradient(#ffe45c,#ff9f1a)}#pop.warn #pph{background:linear-gradient(#ff8a8a,#e02f2f)}
 #ppt{font-size:20px;line-height:1.25;word-break:break-word;max-height:40vh;overflow:auto;touch-action:pan-y}
 #pop .buy{min-width:140px;font-size:20px}
+@media(max-width:700px){
+ #pn,#menu,#achWin{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ #achWin{background:rgba(15,10,50,.92)}
+}
+@media(prefers-reduced-motion:reduce){
+ .chatMsg,.achToast,.achRow,.achTab{animation:none!important;transition:none!important}
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <button id="musicToggle" type="button" title="Turn background music off" aria-label="Turn background music off" aria-pressed="true">♫</button>
@@ -214,9 +221,9 @@ body.hasann #bars,body.hasann #mk{top:calc(env(safe-area-inset-top,0px) + 138px)
 <button class="buy mb" id="mplay">&#9654; Play</button><button class="buy mb alt" id="mlb">&#127942; Leaderboard</button><div id="mstat"></div></div>
 <div class="v" id="lv" style="display:none"><div class="mt" style="font-size:32px">&#127942; Leaderboard</div><div id="lbl"></div><button class="buy mb alt" id="lback">&#9664; Back</button></div></div>
 <script>
-const $=s=>document.querySelector(s),cv=$('#c'),ctx=cv.getContext('2d');
+const $=s=>document.querySelector(s),cv=$('#c'),ctx=cv.getContext('2d',{alpha:false,desynchronized:true});
 const W=13;let H=170,T=56,vw,vh;
-function rs(){const d=Math.min(devicePixelRatio||1,2);vw=innerWidth;vh=innerHeight;cv.width=vw*d;cv.height=vh*d;ctx.setTransform(d,0,0,d,0,0);T=vw>=1000?64:48}
+function rs(){const d=Math.min(devicePixelRatio||1,innerWidth<700?1.35:1.6);vw=innerWidth;vh=innerHeight;cv.width=Math.round(vw*d);cv.height=Math.round(vh*d);ctx.setTransform(d,0,0,d,0,0);T=vw>=1000?64:48}
 addEventListener('resize',rs);rs();
 let S={money:0,best:0,earned:0,cheat:0,best2:0,s2:0,stage:1,drill:0,up:{power:0,speed:0,cargo:0,fuel:0,value:0,eco:0,lucky:0,beacon:0,train:0,shield:0,catalyst:0,splice:0},wk:{rough:0,driller:0,eng:0,baron:0,geo:0,fore:0,diver:0,tycoon:0},mut:{shiny:0,radio:0,crystal:0,molten:0,cosmic:0,void:0,rainbow:0},seen:0};
 try{const s=JSON.parse(localStorage.getItem('ddt1')||'null');if(s){S.money=s.money||0;Object.assign(S.up,s.up);Object.assign(S.wk,s.wk);Object.assign(S.mut,s.mut);S.seen=+s.seen||0;S.best=s.best||0;S.earned=s.earned||s.money||0;S.cheat=s.cheat||0;S.best2=s.best2||0;S.s2=s.s2?1:0;S.stage=S.s2&&s.stage==2?2:1;S.drill=Math.min(3,s.drill||0)}}catch(e){}
@@ -405,7 +412,7 @@ function achClose(){$('#achWin').classList.remove('open')}
 
 // Hook into game events
 const _sell=sell;sell=function(){const cwBefore=cw();_sell.apply(this,arguments);if(C.coal)S.coalSold=(S.coalSold||0)+C.coal;if(C.oil)S.oilSold=(S.oilSold||0)+C.oil;if(C.gold)S.goldSold=(S.goldSold||0)+C.gold;if(C.gem)S.gemSold=(S.gemSold||0)+C.gem;if(C.silver)S.silverSold=(S.silverSold||0)+C.silver;if(C.diamond)S.diamondSold=(S.diamondSold||0)+C.diamond;if(cwBefore>0){const pct=Math.round(cwBefore/cap()*100);if(pct>S.maxCargoPct)S.maxCargoPct=pct}}
-const _upd=upd;upd=function(dt){_upd.apply(this,arguments);if(!inMenu&&!admOpen){achCheckAll().forEach(achShowToast)}}
+const _upd=upd;let achCheckElapsed=0;upd=function(dt){_upd.apply(this,arguments);achCheckElapsed+=dt;if(achCheckElapsed>=.5){achCheckElapsed%=.5;if(!inMenu&&!admOpen)achCheckAll().forEach(achShowToast)}}
 function achTrackMine(t){if(t===2)S.coalMined=(S.coalMined||0)+1;else if(t===3)S.oilMined=(S.oilMined||0)+1;else if(t===5)S.goldMined=(S.goldMined||0)+1;else if(t===6)S.gemMined=(S.gemMined||0)+1;else if(t===8)S.silverMined=(S.silverMined||0)+1;else if(t===9)S.diamondMined=(S.diamondMined||0)+1}
 
 const fx=n=>n>=100?Math.round(n)+'':n>=10?n.toFixed(1).replace(/\.0$/,''):n.toFixed(2).replace(/\.?0+$/,'');
@@ -454,9 +461,9 @@ document.addEventListener('click',e=>{if(e.detail===0&&e.target.closest&&e.targe
 function audio(){ctxA();if(musicEnabled)startMusic()}
 function beep(f,d=.08,ty='square',v=.04){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
-function pop(x,y,txt,c='#fff'){pops.push({x,y,txt,c,l:1.2})}
-function burst(x,y,c,n=8,big){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*(big?380:260),vy:-Math.random()*(big?300:220),l:.5+Math.random()*.4,c,s:big?5+Math.random()*7:5,r:Math.random()*6,vr:(Math.random()-.5)*14});
- if(big){for(let i=0;i<5;i++)parts.push({x,y,vx:(Math.random()-.5)*90,vy:-Math.random()*60,l:.45,c:'rgba(255,255,255,.7)',s:10,puff:1,r:0,vr:0});shake=.18}}
+function pop(x,y,txt,c='#fff'){if(pops.length>=40)pops.shift();pops.push({x,y,txt,c,l:1.2})}
+function burst(x,y,c,n=8,big){const room=Math.max(0,180-parts.length),count=Math.min(n,room);for(let i=0;i<count;i++)parts.push({x,y,vx:(Math.random()-.5)*(big?380:260),vy:-Math.random()*(big?300:220),l:.5+Math.random()*.4,c,s:big?5+Math.random()*7:5,r:Math.random()*6,vr:(Math.random()-.5)*14});
+ if(big){for(let i=0;i<Math.min(5,Math.max(0,180-parts.length));i++)parts.push({x,y,vx:(Math.random()-.5)*90,vy:-Math.random()*60,l:.45,c:'rgba(255,255,255,.7)',s:10,puff:1,r:0,vr:0});shake=.18}}
 function sell(){let g=0;for(const k of['coal','oil','gold','gem','silver','diamond'])g+=C[k]*ov(k);g=Math.round((g+CB.v)*mult());
  if(g>0){S.money+=g;S.earned+=g;pop((P.x+.5)*T,T*.2,'+$'+fmt(g),'#ffe35a');toast('Sold cargo for $'+fmt(g)+(CB.n?' \u{1F9EC}'+CB.n+' mutated!':''));playMoneySfx()
   if(C.silver>S.maxSilverTrip)S.maxSilverTrip=C.silver;if(C.diamond>S.maxDiamondTrip)S.maxDiamondTrip=C.diamond}
@@ -567,7 +574,7 @@ function draw(){
   const bw=T*2.2,by=gy-bw+T*.14;
   ctx.drawImage(SPR.shop,T*1.1-camX,by,bw,bw);
   ctx.drawImage(SPR.derrick,(W-3.2)*T-camX,gy-T*2.6+T*.16,T*2.6,T*2.6);
-  const nw=Math.min(10,Object.values(S.wk).reduce((a,b)=>a+b,0));
+  const nw=Math.min(10,S.wk.rough+S.wk.driller+S.wk.eng+S.wk.baron+S.wk.geo+S.wk.fore+S.wk.diver+S.wk.tycoon);
   for(let i=0;i<nw;i++){const bb=Math.abs(Math.sin(time*5+i))*5;ctx.drawImage(SPR.worker,T*4+i*T*.55-camX,gy-T*.9+T*.12-bb,T*.9,T*.9)}
   }
  // ground
@@ -597,16 +604,43 @@ function draw(){
  for(const p of parts){ctx.save();ctx.translate(p.x-camX,p.y-camY);ctx.fillStyle=p.c;if(p.puff){ctx.globalAlpha=Math.max(0,p.l*2);ctx.beginPath();ctx.arc(0,0,p.s*(1+(.45-p.l)*5),0,7);ctx.fill()}else{ctx.rotate(p.r);ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s);ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=1.5;ctx.strokeRect(-p.s/2,-p.s/2,p.s,p.s)}ctx.restore()}
  ctx.textAlign='center';ctx.font='700 20px Fredoka,system-ui';ctx.lineJoin='round';
  for(const p of pops){ctx.globalAlpha=Math.min(1,p.l*2);ctx.lineWidth=5;ctx.strokeStyle=OL;ctx.strokeText(p.txt,p.x-camX,p.y-camY);ctx.fillStyle=p.c;ctx.fillText(p.txt,p.x-camX,p.y-camY)}ctx.globalAlpha=1;
- // hud
- $('#money').firstChild.nodeValue='💵 $'+fmt(S.money);$('#inc').textContent=inc()>0?'+$'+fmt(inc())+'/s crew':'';
- $('#depth').textContent=Math.max(0,Math.round(P.y*3));$('#stg').textContent=(S.stage==2?'Stage 2 · ':'')+STGc[stg(Math.round(P.y))].n;
- $('#cb').style.width=cw()/cap()*100+'%';$('#ct').textContent=`📦 ${cw()}/${cap()}  ⚫${C.coal} 🛢${C.oil}${C.silver?" ⚪"+C.silver:""}${C.diamond?" 💠"+C.diamond:""}${C.gold?" \u{1F7E1}"+C.gold:""}${C.gem?" \u{1F48E}"+C.gem:""}${CB.n?" \u{1F9EC}"+CB.n:""}`;
- $('#gb').style.width=Math.min(100,S.earned/BAL.goal*100)+'%';{const pc=S.earned/BAL.goal*100;$('#gt').textContent='\u{1F3AF} $1B  '+(pc>=100?'DONE!':pc.toFixed(pc<10?2:1)+'%')}
- $('#fb').style.width=Math.max(0,fuel)/fmax()*100+'%';$('#ft').textContent='⛽ Fuel';if(barS!==S.s2){barS=S.s2;$('#bshop').style.display=S.s2?'':'none';$('#tshop').style.display=S.s2?'':'none'}
- for(const [id,k] of[['#mc','coal'],['#mo','oil']])$(id+' span').textContent=`$${Math.round(ov(k)*mult())} ${mk[k].up?'▲':'▼'}`;
 }
-let last=performance.now();
-function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;upd(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+// HUD updates are deliberately throttled and diffed; the canvas itself stays independent of the DOM.
+const HUD={money:$('#money').firstChild,inc:$('#inc'),depth:$('#depth'),stage:$('#stg'),cargoBar:$('#cb'),cargoText:$('#ct'),goalBar:$('#gb'),goalText:$('#gt'),fuelBar:$('#fb'),fuelText:$('#ft'),coal:$('#mc span'),oil:$('#mo span'),shop:$('#bshop'),shopTab:$('#tshop'),achWin:$('#achWin')};
+const hudCache=Object.create(null);
+function hudText(key,node,value){if(hudCache[key]!==value){node.textContent=value;hudCache[key]=value}}
+function hudNode(key,node,value){if(hudCache[key]!==value){node.nodeValue=value;hudCache[key]=value}}
+function hudWidth(key,node,value){if(hudCache[key]!==value){node.style.width=value;hudCache[key]=value}}
+function updateHUD(){
+ const income=inc(),depth=Math.max(0,Math.round(P.y*3)),cargo=cw(),capacity=cap(),goalPct=S.earned/BAL.goal*100;
+ hudNode('money',HUD.money,'💵 $'+fmt(S.money));
+ hudText('income',HUD.inc,income>0?'+$'+fmt(income)+'/s crew':'');
+ hudText('depth',HUD.depth,String(depth));
+ hudText('stage',HUD.stage,(S.stage==2?'Stage 2 · ':'')+STGc[stg(Math.round(P.y))].n);
+ hudWidth('cargoWidth',HUD.cargoBar,(cargo/capacity*100)+'%');
+ hudText('cargo',HUD.cargoText,`📦 ${cargo}/${capacity}  ⚫${C.coal} 🛢${C.oil}${C.silver?" ⚪"+C.silver:""}${C.diamond?" 💠"+C.diamond:""}${C.gold?" \u{1F7E1}"+C.gold:""}${C.gem?" \u{1F48E}"+C.gem:""}${CB.n?" \u{1F9EC}"+CB.n:""}`);
+ hudWidth('goalWidth',HUD.goalBar,Math.min(100,goalPct)+'%');
+ hudText('goal',HUD.goalText,'🎯 $1B  '+(goalPct>=100?'DONE!':goalPct.toFixed(goalPct<10?2:1)+'%'));
+ hudWidth('fuelWidth',HUD.fuelBar,(Math.max(0,fuel)/fmax()*100)+'%');
+ hudText('fuel',HUD.fuelText,'⛽ Fuel');
+ hudText('coalPrice',HUD.coal,`$${Math.round(ov('coal')*mult())} ${mk.coal.up?'▲':'▼'}`);
+ hudText('oilPrice',HUD.oil,`$${Math.round(ov('oil')*mult())} ${mk.oil.up?'▲':'▼'}`);
+ if(barS!==S.s2){barS=S.s2;HUD.shop.style.display=S.s2?'':'none';HUD.shopTab.style.display=S.s2?'':'none'}
+}
+let last=performance.now(),lastDraw=0,lastHud=0,rafId=0;
+const frameInterval=()=>1000/(vw<700?45:50);
+function loop(n){
+ const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;
+ if(!document.hidden){
+  upd(dt);
+  if(n-lastHud>=100){updateHUD();lastHud=n}
+  const achCovered=HUD.achWin.classList.contains('open');
+  if(!inMenu&&!admOpen&&!achCovered&&n-lastDraw>=frameInterval()){draw();lastDraw=n}
+ }
+ rafId=requestAnimationFrame(loop)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(rafId)}else{last=performance.now();lastHud=0;lastDraw=0;rafId=requestAnimationFrame(loop)}});
+updateHUD();rafId=requestAnimationFrame(loop);
 // panel
 let tab='up';
 const TT={up:'⚙️ Upgrades',wk:'👷 Hire Crew',shop:'🛠️ Drill Shop',mut:'🧬 Mutations',st:'🔥 Stage 2'};
@@ -638,7 +672,7 @@ $('#list').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||
  rend();save()});
 function openP(t){tab=t=='shop'&&!S.s2?'st':t;open=true;for(const k in held)held[k]=0;$('#pn').classList.add('show');$('#bar').style.display='none';rend()}
 function closeP(){open=false;$('#pn').classList.remove('show');$('#bar').style.display='flex'}
-setInterval(()=>{if(open)rend()},500);
+setInterval(()=>{if(open)rend()},1000);
 $('#tu').onclick=()=>{tab='up';rend()};$('#tw').onclick=()=>{tab='wk';rend()};$('#tshop').onclick=()=>{tab='shop';rend()};$('#tmut').onclick=()=>{tab='mut';rend()};$('#tst').onclick=()=>{tab='st';rend()};$('#rs').onclick=closeP;
 document.querySelectorAll('#bar .seg').forEach(b=>b.onclick=()=>{audio();const a=b.dataset.a;a=='home'?home():openP(a)});
 // Achievements button
@@ -794,7 +828,7 @@ function msCheck(){if(msI<MS.length&&S.earned>=MS[msI]){const v=MS[msI++];if(v>=
 function catchUp(){const t=+S.seen;if(!t)return;const gap=Math.min(BAL.offCap,Math.max(0,(Date.now()-t)/1000));S.seen=Date.now();if(gap<120)return;const g=Math.floor(inc()*gap*BAL.offEff);if(g<=0)return;S.money+=g;S.earned+=g;S.offlineEarned=(S.offlineEarned||0)+g;
  setTimeout(()=>showPop('\u{1F477} Welcome back!','Your crew kept working while you were away: +$'+fmt(g)+' ('+(gap>=3600?(gap/3600).toFixed(1)+' h':Math.round(gap/60)+' min')+' at 50% pay, 12 h max).'),500)}
 let hidAt=0;
-addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();save()}else if(hidAt){const gap=Math.min(BAL.offCap,(Date.now()-hidAt)/1000);hidAt=0;S.seen=Date.now();if(gap>=30){const g=Math.floor(inc()*gap*BAL.offEff);if(g>0){S.money+=g;S.earned+=g;S.offlineEarned=(S.offlineEarned||0)+g;toast('\u{1F477} Crew earned $'+fmt(g)+' while the tab was hidden')}}cfgPoll()}});
+addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();save()}else if(hidAt){const gap=Math.min(BAL.offCap,(Date.now()-hidAt)/1000);hidAt=0;S.seen=Date.now();if(gap>0){const g=Math.floor(inc()*gap*BAL.offEff);if(g>0){S.money+=g;S.earned+=g;S.offlineEarned=(S.offlineEarned||0)+g;if(gap>=30)toast('\u{1F477} Crew earned $'+fmt(g)+' while the tab was hidden')}}cfgPoll()}});
 let ANN=null,annHide='',annSeen='',giftSeen='',claiming=false;const evEnd={luck:0,mut:0,inc:0};
 try{annHide=localStorage.getItem('ddt_annh')||'';annSeen=localStorage.getItem('ddt_anns')||'';giftSeen=localStorage.getItem('ddt_gift')||''}catch(e){}
 const cd=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
