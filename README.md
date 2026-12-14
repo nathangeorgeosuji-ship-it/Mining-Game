@@ -13,6 +13,10 @@ Files: `index.html` (the game), `api/auth.js` (sign up / log in / log out), `api
 
 Accounts: username (3-12 letters/numbers/_) + password (6+). Passwords are hashed with scrypt and salted;
 sessions are random tokens that last 30 days. Progress syncs to the cloud every ~15 s and when the tab is hidden.
+
+## Global chat
+
+Global chat is available to signed-in accounts. Open the **Chat** panel in-game, type a message, then press **Send** or Enter. Chat history is stored in Upstash Redis (up to 200 recent messages, with messages older than 24 hours removed). If the panel reports a connection error, confirm that `/api/chat` is deployed with the other Vercel functions and that the Upstash Redis environment variables are connected; the browser console and Vercel function logs now include chat request errors.
 The newest progress (highest lifetime earnings) wins, so an older device can never overwrite a newer one.
 Only logged-in players post to the leaderboard. If you deployed the earlier version, delete the Redis keys
 `ddt:lb` and `ddt:names` once to remove its guest entries.

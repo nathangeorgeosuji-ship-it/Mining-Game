@@ -101,7 +101,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 body.hasann #bars,body.hasann #mk{top:calc(env(safe-area-inset-top,0px) + 138px)}
 
 /* Chat */
-#chat{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);width:280px;z-index:15;display:flex;flex-direction:column;gap:6px;font-family:inherit}
+#chat{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);width:min(280px,calc(100vw - 24px));z-index:15;display:flex;flex-direction:column;gap:6px;font-family:inherit}
 #chatBtn{width:100%;padding:10px 12px;font:inherit;font-size:16px;background:linear-gradient(#fff,#cfd9ff);color:#1b2350;border:3px solid #1b2350;border-radius:14px;box-shadow:0 4px 0 #1b2350;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;touch-action:none}
 #chatBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #1b2350}
 #chatBtn .badge{background:linear-gradient(#ff7ac8,#ff2f94);color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;min-width:20px;text-align:center}
@@ -656,23 +656,83 @@ function act(){lastActivity=Date.now()}
 ['keydown','mousedown','touchstart','pointerdown'].forEach(t=>addEventListener(t,act,{passive:true}));
 // Account session is initialized before chat UI checks whether the player is signed in.
 let TOKEN='',ACCT='',EP='';try{TOKEN=localStorage.getItem('ddt_tok')||'';ACCT=localStorage.getItem('ddt_acct')||'';EP=localStorage.getItem('ddt_ep')||''}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // Online Chat (polls /api/chat)
-let chatOpen=false,chatMsgs=[],chatUnread=0,chatSince=0,chatPollTimer=0;
-function chatRender(){const L=$('#chatLog');L.innerHTML=chatMsgs.map(m=>`<div class="chatMsg ${m.me?'me':''} ${m.sys?'sys':''}"><div class="meta"><span class="name">${esc(m.name)}</span><span class="time">${m.time}</span></div><div class="text">${esc(m.text)}</div></div>`).join('');L.scrollTop=L.scrollHeight}
-function chatAdd(msg){const exists=chatMsgs.some(x=>x.id===msg.id);if(exists)return;const me=msg.user===ACCT;chatMsgs.push({...msg,me});if(chatMsgs.length>100)chatMsgs.shift();chatRender();if(!me&&!chatOpen){chatUnread++;$('#chatBadge').textContent=chatUnread>99?'99+':chatUnread;$('#chatBadge').style.display='block'}}
-async function chatPoll(){if(!TOKEN)return;try{const r=await fetch('/api/chat?since='+chatSince,{headers:{Authorization:'Bearer '+TOKEN},cache:'no-store'});if(r.ok){const j=await r.json();if(j.messages?.length){j.messages.forEach(chatAdd);chatSince=j.serverTime||Date.now()}}}catch(e){}}
-async function chatSend(){const v=$('#chatInput').value.trim();if(!v||!TOKEN)return;playButtonSfx();S.chatSent=(S.chatSent||0)+1;const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify({text:v})});if(r.ok){const j=await r.json();if(j.message)chatAdd(j.message)}else if(r.status===429)toast('Chat cooldown, slow down');else if(r.status===401)toast('Please log in to chat');$('#chatInput').value='';$('#chatSend').disabled=true}
-$('#chatBtn').onclick=()=>{playButtonSfx();chatOpen=!chatOpen;$('#chatWin').classList.toggle('open',chatOpen);if(chatOpen){chatUnread=0;$('#chatBadge').style.display='none';chatPoll();setTimeout(()=>$('#chatInput').focus(),50);chatPollTimer=setInterval(chatPoll,3000)}else{clearInterval(chatPollTimer)}}
-$('#chatClose').onclick=()=>{playButtonSfx();chatOpen=false;$('#chatWin').classList.remove('open');clearInterval(chatPollTimer)}
-$('#chatInput').addEventListener('input',e=>{$('#chatSend').disabled=!e.target.value.trim()})
-$('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();chatSend()}})
+let chatOpen=false,chatMsgs=[],chatUnread=0,chatSince=0,chatPollTimer=0,chatSending=false;
+function chatRender(){
+ const L=$('#chatLog');
+ L.innerHTML=chatMsgs.map(m=>`<div class="chatMsg ${m.me?'me':''} ${m.sys?'sys':''}"><div class="meta"><span class="name">${esc(m.name||'System')}</span><span class="time">${esc(m.time||'')}</span></div><div class="text">${esc(m.text||'')}</div></div>`).join('');
+ L.scrollTop=L.scrollHeight;
+}
+function chatNotice(id,text){
+ const item={id:'system-'+id,user:'',name:'System',time:'',text,sys:true,me:false};
+ const i=chatMsgs.findIndex(m=>m.id===item.id);
+ if(i>=0)chatMsgs[i]=item;else chatMsgs.push(item);
+ chatRender();
+}
+function chatClearNotice(id){const key='system-'+id;const n=chatMsgs.length;chatMsgs=chatMsgs.filter(m=>m.id!==key);if(chatMsgs.length!==n)chatRender()}
+function chatAdd(msg){
+ if(!msg||!msg.id||chatMsgs.some(x=>x.id===msg.id))return;
+ const safe={id:String(msg.id),user:String(msg.user||''),name:String(msg.name||'Player'),text:String(msg.text||''),time:String(msg.time||''),me:String(msg.user||'')===ACCT};
+ chatMsgs.push(safe);if(chatMsgs.length>100)chatMsgs.shift();chatRender();
+ if(!safe.me&&!chatOpen){chatUnread++;$('#chatBadge').textContent=chatUnread>99?'99+':chatUnread;$('#chatBadge').style.display='block'}
+}
+async function chatPoll(){
+ if(!TOKEN){chatNotice('login','Log in to join the global chat.');return}
+ try{
+  const r=await fetch('/api/chat?since='+encodeURIComponent(chatSince),{headers:{Authorization:'Bearer '+TOKEN},cache:'no-store'});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){chatNotice('error','Your login session expired. Please log in again.');clearInterval(chatPollTimer);chatPollTimer=0;dropToken();return}
+  if(!r.ok)throw new Error(j.error||`Chat server returned ${r.status}`);
+  if(Array.isArray(j.messages))j.messages.forEach(chatAdd);
+  const serverTime=Number(j.serverTime);if(Number.isFinite(serverTime)&&serverTime>0)chatSince=Math.max(chatSince,serverTime);
+  chatClearNotice('error');
+ }catch(e){
+  console.error('Chat polling failed:',e);
+  chatNotice('error','Chat connection failed. Check that this site is deployed with its /api functions and Redis configured. Retrying…');
+ }
+}
+function chatStartPolling(){
+ if(chatPollTimer)clearInterval(chatPollTimer);
+ chatPollTimer=0;chatPoll();
+ if(TOKEN)chatPollTimer=setInterval(chatPoll,3000);
+}
+async function chatSend(){
+ const input=$('#chatInput'),send=$('#chatSend'),v=input.value.trim();
+ if(!v||chatSending)return;
+ if(!TOKEN){chatNotice('login','Log in or create an account to send messages.');toast('Log in to use global chat');return}
+ playButtonSfx();chatSending=true;send.disabled=true;
+ try{
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify({text:v}),cache:'no-store'});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){chatNotice('error','Your login session expired. Please log in again.');clearInterval(chatPollTimer);chatPollTimer=0;dropToken();return}
+  if(!r.ok){
+   const reason=r.status===429?'Chat cooldown. Please wait a moment before sending again.':(j.error||`Chat server returned ${r.status}`);
+   chatNotice('error',reason);return;
+  }
+  if(j.message){chatAdd(j.message);S.chatSent=(S.chatSent||0)+1;chatClearNotice('error');input.value='';}
+ }catch(e){
+  console.error('Chat send failed:',e);
+  chatNotice('error','Message not sent. Check your connection and try again.');
+ }finally{
+  chatSending=false;send.disabled=!input.value.trim();
+ }
+}
+$('#chatBtn').onclick=()=>{
+ playButtonSfx();chatOpen=!chatOpen;$('#chatWin').classList.toggle('open',chatOpen);
+ if(chatOpen){chatUnread=0;$('#chatBadge').style.display='none';chatStartPolling();setTimeout(()=>$('#chatInput').focus(),50)}
+ else{clearInterval(chatPollTimer);chatPollTimer=0}
+};
+$('#chatClose').onclick=()=>{playButtonSfx();chatOpen=false;$('#chatWin').classList.remove('open');clearInterval(chatPollTimer);chatPollTimer=0};
+$('#chatInput').addEventListener('input',e=>{$('#chatSend').disabled=!e.target.value.trim()||chatSending});
+$('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();chatSend()}});
 $('#chatSend').onclick=chatSend;
-// Welcome message for new players
-if(!TOKEN)$('#chatLog').innerHTML='<div class="chatMsg sys"><div class="meta"><span class="name">System</span><span class="time"></span></div><div class="text">Log in to join the global chat!</div></div>';
+// Welcome message for players who are not signed in.
+if(!TOKEN)chatNotice('login','Log in to join the global chat.');
 // Accounts, cloud save, main menu, leaderboard
 function setEp(v){EP=String(v);try{localStorage.setItem('ddt_ep',EP)}catch(e){}}
 let CF=0,csTimer=0,csBusy=false,authBusy=false,started=false,pName=ACCT||'Guest',lastName=pName,lbRows=null,pushing=false,lastD=-1,lastE=-1,lastT=0,pp=Promise.resolve();
-const menuEl=$('#menu'),mv=$('#mv'),lv=$('#lv'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const menuEl=$('#menu'),mv=$('#mv'),lv=$('#lv');
 async function api(path,method,body){const h={'Content-Type':'application/json'};if(TOKEN)h.Authorization='Bearer '+TOKEN;
  try{const r=await fetch(path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store',keepalive:method==='PUT'});let j={};try{j=await r.json()}catch(e){}if(r.status===401&&TOKEN&&path!=='/api/auth')dropToken(j.deleted);return{status:r.status,ok:r.ok,j}}catch(e){return{status:0,ok:false,j:{error:'Network error'}}}}
 function lbGet(){try{const a=JSON.parse(localStorage.getItem('ddt_lb')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
@@ -705,6 +765,7 @@ async function authGo(kind){if(authBusy)return;const u=$('#au').value.trim(),p=$
      :(r.j.error||'Something went wrong');
    return amsg(msg)}
  TOKEN=r.j.token;ACCT=r.j.name;pName=ACCT;try{localStorage.setItem('ddt_tok',TOKEN);localStorage.setItem('ddt_acct',ACCT)}catch(e){}
+ chatSince=0;chatClearNotice('login');chatClearNotice('error');if(chatOpen)chatStartPolling();
  $('#apass').value='';const g=await api('/api/save','GET'),c=g.ok?g.j.save:null;if(g.ok)setEp(g.j.ep);
  if(c&&(+c.earned||0)>=S.earned){applySave(c);toast('Progress loaded from your account')}else await cloudPush(1);
  authBusy=false;amsg('');showMenu()}
